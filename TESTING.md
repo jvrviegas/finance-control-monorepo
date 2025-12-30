@@ -377,6 +377,29 @@ npm install -g @expo/cli
 npm run ios
 ```
 
+**"Cannot find module 'babel-preset-expo'"**
+```bash
+cd mobile
+
+# Install missing dependency
+npm install babel-preset-expo --save-dev
+
+# Clear cache
+rm -rf node_modules/.cache .expo
+
+# Restart
+npm start --clear
+```
+
+**"Babel configuration error"**
+```bash
+# If babel.config.js has issues:
+cd mobile
+rm -rf node_modules .expo
+npm install
+npm start --clear
+```
+
 ---
 
 ## Next Steps
