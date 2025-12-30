@@ -15,7 +15,7 @@ async function testDatabaseConnection() {
     await dataSource.destroy();
     console.log('👋 Connection closed');
   } catch (error) {
-    console.error('❌ Database connection failed:', error.message);
+    console.error('❌ Database connection failed:', (error as Error).message);
     process.exit(1);
   }
 }
