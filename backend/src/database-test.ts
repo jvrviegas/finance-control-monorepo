@@ -5,8 +5,9 @@ async function testDatabaseConnection() {
     console.log('🔌 Testing database connection...');
     await dataSource.initialize();
     console.log('✅ Database connection successful!');
-    console.log(`📊 Database: ${dataSource.options.database}`);
-    console.log(`🏠 Host: ${dataSource.options.host}:${(dataSource.options as any).port}`);
+    const options = dataSource.options as any;
+    console.log(`📊 Database: ${options.database}`);
+    console.log(`🏠 Host: ${options.host}:${options.port}`);
     
     // Test a simple query
     const result = await dataSource.query('SELECT NOW()');
