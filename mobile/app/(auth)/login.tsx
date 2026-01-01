@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, ActivityIndicator, Alert } from 'react-native';
 import * as AuthSession from 'expo-auth-session';
-import { useAuth } from '../../contexts/AuthContext';
-import { useGoogleAuth, exchangeCodeForToken } from '../../services/api/auth';
-import { Button } from '../../components';
+import { useAuth } from '../../src/contexts/AuthContext';
+import { useGoogleAuth, exchangeCodeForToken } from '../../src/services/api/auth';
+import { Button } from '../../src/components';
 
-export const LoginScreen = () => {
+export default function LoginScreen() {
   const { signIn } = useAuth();
   const { request, response, promptAsync } = useGoogleAuth();
   const [loading, setLoading] = useState(false);
@@ -33,13 +33,11 @@ export const LoginScreen = () => {
         throw new Error('No authorization code received');
       }
 
-      // Exchange code for token with our backend
       const authData = await exchangeCodeForToken(
         code,
         request?.codeVerifier || ''
       );
 
-      // Save auth data
       await signIn(authData.accessToken, authData.user);
     } catch (error) {
       console.error('Auth error:', error);
@@ -64,43 +62,39 @@ export const LoginScreen = () => {
   };
 
   return (
-    <View className="flex-1 bg-systemBackground">
-      <View className="flex-1 justify-center items-center px-8">
-        {/* Logo/App Name */}
-        <View className="mb-12">
-          <Text className="text-4xl font-bold text-label mb-2">
+    <View style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 32 }}>
+        <View style={{ marginBottom: 48 }}>
+          <Text style={{ fontSize: 36, fontWeight: 'bold', color: '#000000', marginBottom: 8 }}>
             Finance Control
           </Text>
-          <Text className="text-base text-secondaryLabel text-center">
+          <Text style={{ fontSize: 16, color: '#3C3C43', textAlign: 'center' }}>
             Manage your finances with ease
           </Text>
         </View>
 
-        {/* Sign In Section */}
-        <View className="w-full max-w-sm">
-          <Text className="text-lg font-semibold text-label mb-6 text-center">
+        <View style={{ width: '100%', maxWidth: 384 }}>
+          <Text style={{ fontSize: 18, fontWeight: '600', color: '#000000', marginBottom: 24, textAlign: 'center' }}>
             Sign in to continue
           </Text>
 
           <Button
+            title={loading ? 'Signing in...' : 'Continue with Google'}
             variant="primary"
             onPress={handleSignIn}
             disabled={!request || loading}
             loading={loading}
-          >
-            {loading ? 'Signing in...' : 'Continue with Google'}
-          </Button>
+          />
 
           {loading && (
-            <View className="mt-6">
+            <View style={{ marginTop: 24 }}>
               <ActivityIndicator size="large" color="#007AFF" />
             </View>
           )}
         </View>
 
-        {/* Footer */}
-        <View className="absolute bottom-12">
-          <Text className="text-xs text-tertiaryLabel text-center">
+        <View style={{ position: 'absolute', bottom: 48 }}>
+          <Text style={{ fontSize: 12, color: '#3C3C4399', textAlign: 'center' }}>
             By continuing, you agree to our Terms of Service{'\n'}
             and Privacy Policy
           </Text>
@@ -108,4 +102,4 @@ export const LoginScreen = () => {
       </View>
     </View>
   );
-};
+}
