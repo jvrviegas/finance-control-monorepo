@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { UsersModule } from './users/users.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 import { WorkspaceMembersModule } from './workspace-members/workspace-members.module';
+import { BankAccountsModule } from './bank-accounts/bank-accounts.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { WorkspaceMembersModule } from './workspace-members/workspace-members.mo
     UsersModule,
     WorkspacesModule,
     WorkspaceMembersModule,
+    BankAccountsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
