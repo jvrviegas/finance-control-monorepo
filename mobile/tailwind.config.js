@@ -2,6 +2,7 @@
 module.exports = {
   content: [
     './App.{js,jsx,ts,tsx}',
+    './app/**/*.{js,jsx,ts,tsx}',
     './src/**/*.{js,jsx,ts,tsx}',
   ],
   presets: [require('nativewind/preset')],
@@ -24,12 +25,12 @@ module.exports = {
         systemGray4: '#D1D1D6',
         systemGray5: '#E5E5EA',
         systemGray6: '#F2F2F7',
-        
+
         // Semantic colors
         label: '#000000',
         secondaryLabel: '#3C3C43',
         tertiaryLabel: '#3C3C4399',
-        
+
         // Background colors
         systemBackground: '#FFFFFF',
         secondarySystemBackground: '#F2F2F7',
