@@ -6,10 +6,9 @@ WebBrowser.maybeCompleteAuthSession();
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
-// For Expo Go, use this redirect URI
+// For Expo Go, use Expo's auth proxy for stable redirect URI
 const redirectUri = AuthSession.makeRedirectUri({
-  scheme: 'financecontrol',
-  path: 'auth/callback',
+  useProxy: true,
 });
 
 console.log('🔗 OAuth Redirect URI:', redirectUri);
