@@ -1,11 +1,11 @@
 import axios from 'axios';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-const API_URL = process.env.API_URL || 'http://localhost:3000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
 const api = axios.create({
   baseURL: API_URL,
-  timeout: parseInt(process.env.API_TIMEOUT || '30000', 10),
+  timeout: parseInt(process.env.EXPO_PUBLIC_API_TIMEOUT || '30000', 10),
   headers: {
     'Content-Type': 'application/json',
   },

@@ -4,7 +4,7 @@ import * as Crypto from 'expo-crypto';
 
 WebBrowser.maybeCompleteAuthSession();
 
-const API_URL = process.env.API_URL || 'http://localhost:3000';
+const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
 // For Expo Go, use this redirect URI
 const redirectUri = AuthSession.makeRedirectUri({
@@ -25,7 +25,7 @@ interface AuthResponse {
 export const useGoogleAuth = () => {
   const [request, response, promptAsync] = AuthSession.useAuthRequest(
     {
-      clientId: process.env.GOOGLE_WEB_CLIENT_ID || '',
+      clientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID || '',
       redirectUri,
       scopes: ['openid', 'profile', 'email'],
       responseType: AuthSession.ResponseType.Code,
