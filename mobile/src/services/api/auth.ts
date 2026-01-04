@@ -12,6 +12,9 @@ const redirectUri = AuthSession.makeRedirectUri({
   path: 'auth/callback',
 });
 
+console.log('🔗 OAuth Redirect URI:', redirectUri);
+console.log('🔑 Google Client ID:', process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID);
+
 interface AuthResponse {
   accessToken: string;
   user: {
@@ -39,6 +42,8 @@ export const useGoogleAuth = () => {
     }
   );
 
+  console.log('📱 Auth request ready:', !!request);
+
   return { request, response, promptAsync };
 };
 
@@ -47,6 +52,9 @@ export const exchangeCodeForToken = async (
   codeVerifier: string
 ): Promise<AuthResponse> => {
   try {
+    console.log('🔄 Exchanging authorization code for token...');
+    console.log('📍 Backend URL:', `${API_URL}/auth/google/token`);
+    
     // Exchange the authorization code with our backend
     const response = await fetch(`${API_URL}/auth/google/token`, {
       method: 'POST',
@@ -61,13 +69,17 @@ export const exchangeCodeForToken = async (
     });
 
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ Backend error:', errorText);
       throw new Error('Failed to authenticate with backend');
     }
 
     const data = await response.json();
+    console.log('✅ Token exchange successful!');
+    console.log('👤 User:', data.user?.email);
     return data;
   } catch (error) {
-    console.error('Token exchange error:', error);
+    console.error('❌ Token exchange error:', error);
     throw error;
   }
 };
