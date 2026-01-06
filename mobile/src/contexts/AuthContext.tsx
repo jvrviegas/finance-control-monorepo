@@ -1,90 +1,105 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import React, { createContext, useContext, useState, useEffect } from "react";
+import { Session } from "@supabase/supabase-js";
+import { supabase } from "../lib/supabase";
+import api from "../services/api";
 
 interface User {
   id: string;
   email: string;
-  name: string;
-  picture?: string;
+  displayName: string;
+  photoUrl?: string;
 }
 
 interface AuthContextData {
   user: User | null;
-  token: string | null;
+  session: Session | null;
   loading: boolean;
-  signIn: (token: string, user: User) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
   signOut: () => Promise<void>;
   isAuthenticated: boolean;
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
 
-export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    loadStoredAuth();
+    // Get initial session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      if (session) {
+        loadUserProfile();
+      } else {
+        setLoading(false);
+      }
+    });
+
+    // Listen for auth changes
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((_event, session) => {
+      setSession(session);
+      if (session) {
+        loadUserProfile();
+      } else {
+        setUser(null);
+        setLoading(false);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, []);
 
-  const loadStoredAuth = async () => {
+  const loadUserProfile = async () => {
     try {
-      const [storedToken, storedUser] = await Promise.all([
-        AsyncStorage.getItem('@finance_control:token'),
-        AsyncStorage.getItem('@finance_control:user'),
-      ]);
-
-      if (storedToken && storedUser) {
-        setToken(storedToken);
-        setUser(JSON.parse(storedUser));
-      }
+      // Call backend to sync user and get profile
+      const response = await api.get("/auth/me");
+      setUser(response.data);
     } catch (error) {
-      console.error('Error loading auth data:', error);
+      console.error("Error loading user profile:", error);
     } finally {
       setLoading(false);
     }
   };
 
-  const signIn = async (authToken: string, authUser: User) => {
-    try {
-      await Promise.all([
-        AsyncStorage.setItem('@finance_control:token', authToken),
-        AsyncStorage.setItem('@finance_control:user', JSON.stringify(authUser)),
-      ]);
+  const signInWithGoogle = async () => {
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: "exp://localhost:8081", // Will be handled by Supabase
+      },
+    });
 
-      setToken(authToken);
-      setUser(authUser);
-    } catch (error) {
-      console.error('Error saving auth data:', error);
+    if (error) {
+      console.error("Error signing in:", error);
       throw error;
     }
   };
 
   const signOut = async () => {
-    try {
-      await Promise.all([
-        AsyncStorage.removeItem('@finance_control:token'),
-        AsyncStorage.removeItem('@finance_control:user'),
-      ]);
-
-      setToken(null);
-      setUser(null);
-    } catch (error) {
-      console.error('Error removing auth data:', error);
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      console.error("Error signing out:", error);
       throw error;
     }
+    setUser(null);
+    setSession(null);
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
+        session,
         loading,
-        signIn,
+        signInWithGoogle,
         signOut,
-        isAuthenticated: !!token && !!user,
+        isAuthenticated: !!session && !!user,
       }}
     >
       {children}
@@ -95,7 +110,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
+    throw new Error("useAuth must be used within an AuthProvider");
   }
   return context;
 };

@@ -1,34 +1,34 @@
 import { Injectable } from '@nestjs/common';
-import { JwtService } from '@nestjs/jwt';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/entities/user.entity';
-import { AuthResponseDto } from './dto/auth-response.dto';
 
 @Injectable()
 export class AuthService {
-  constructor(
-    private usersService: UsersService,
-    private jwtService: JwtService,
-  ) {}
+  constructor(private usersService: UsersService) {}
 
-  async validateGoogleUser(googleUser: {
-    googleId: string;
+  /**
+   * Syncs a Supabase user with our local database
+   * Called when a user authenticates through Supabase
+   */
+  async syncSupabaseUser(supabaseUser: {
+    id: string;
     email: string;
-    displayName: string;
-    photoUrl?: string;
+    provider: string;
+    providerAccountId: string;
   }): Promise<User> {
-    // Check if user exists by Google ID
-    let user = await this.usersService.findByGoogleId(googleUser.googleId);
+    // Check if user exists by Supabase ID
+    let user = await this.usersService.findByGoogleId(
+      supabaseUser.providerAccountId,
+    );
 
     if (!user) {
       // Check if user exists by email
-      user = await this.usersService.findByEmail(googleUser.email);
+      user = await this.usersService.findByEmail(supabaseUser.email);
 
       if (user) {
-        // Link Google account to existing user
+        // Link Supabase account to existing user
         const updatedUser = await this.usersService.update(user.id, {
-          googleId: googleUser.googleId,
-          photoUrl: googleUser.photoUrl,
+          googleId: supabaseUser.providerAccountId,
         });
         if (!updatedUser) {
           throw new Error('Failed to update user');
@@ -36,25 +36,15 @@ export class AuthService {
         user = updatedUser;
       } else {
         // Create new user
-        user = await this.usersService.create(googleUser);
+        user = await this.usersService.create({
+          googleId: supabaseUser.providerAccountId,
+          email: supabaseUser.email,
+          displayName: supabaseUser.email.split('@')[0], // Use email prefix as display name
+        });
       }
     }
 
     return user;
-  }
-
-  async login(user: User): Promise<AuthResponseDto> {
-    const payload = { sub: user.id, email: user.email };
-    
-    return {
-      accessToken: this.jwtService.sign(payload),
-      user: {
-        id: user.id,
-        email: user.email,
-        displayName: user.displayName,
-        photoUrl: user.photoUrl,
-      },
-    };
   }
 
   async validateUser(userId: string): Promise<User | null> {

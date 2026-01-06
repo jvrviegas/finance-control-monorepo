@@ -11,18 +11,28 @@ import {
 import { BankAccountsService } from './bank-accounts.service';
 import { CreateBankAccountDto } from './dto/create-bank-account.dto';
 import { UpdateBankAccountDto } from './dto/update-bank-account.dto';
-import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
-import { WorkspaceAccessGuard, RequireWorkspaceRoles } from '../auth/guards/workspace-access.guard';
+import { SupabaseAuthGuard } from '../auth/guards/supabase-auth.guard';
+import {
+  WorkspaceAccessGuard,
+  RequireWorkspaceRoles,
+} from '../auth/guards/workspace-access.guard';
 import { CurrentWorkspaceMember } from '../auth/decorators/workspace-member.decorator';
-import { WorkspaceMember, WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
+import {
+  WorkspaceMember,
+  WorkspaceRole,
+} from '../workspace-members/entities/workspace-member.entity';
 
 @Controller('workspaces/:workspaceId/bank-accounts')
-@UseGuards(JwtAuthGuard, WorkspaceAccessGuard)
+@UseGuards(SupabaseAuthGuard, WorkspaceAccessGuard)
 export class BankAccountsController {
   constructor(private readonly bankAccountsService: BankAccountsService) {}
 
   @Post()
-  @RequireWorkspaceRoles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.EDITOR)
+  @RequireWorkspaceRoles(
+    WorkspaceRole.OWNER,
+    WorkspaceRole.ADMIN,
+    WorkspaceRole.EDITOR,
+  )
   create(
     @Param('workspaceId') workspaceId: string,
     @Body() createBankAccountDto: CreateBankAccountDto,
@@ -37,29 +47,31 @@ export class BankAccountsController {
   }
 
   @Get(':id')
-  findOne(
-    @Param('workspaceId') workspaceId: string,
-    @Param('id') id: string,
-  ) {
+  findOne(@Param('workspaceId') workspaceId: string, @Param('id') id: string) {
     return this.bankAccountsService.findOne(id, workspaceId);
   }
 
   @Patch(':id')
-  @RequireWorkspaceRoles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN, WorkspaceRole.EDITOR)
+  @RequireWorkspaceRoles(
+    WorkspaceRole.OWNER,
+    WorkspaceRole.ADMIN,
+    WorkspaceRole.EDITOR,
+  )
   update(
     @Param('workspaceId') workspaceId: string,
     @Param('id') id: string,
     @Body() updateBankAccountDto: UpdateBankAccountDto,
   ) {
-    return this.bankAccountsService.update(id, updateBankAccountDto, workspaceId);
+    return this.bankAccountsService.update(
+      id,
+      updateBankAccountDto,
+      workspaceId,
+    );
   }
 
   @Delete(':id')
   @RequireWorkspaceRoles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
-  remove(
-    @Param('workspaceId') workspaceId: string,
-    @Param('id') id: string,
-  ) {
+  remove(@Param('workspaceId') workspaceId: string, @Param('id') id: string) {
     return this.bankAccountsService.remove(id, workspaceId);
   }
 

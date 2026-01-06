@@ -6,10 +6,9 @@ WebBrowser.maybeCompleteAuthSession();
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000';
 
-// For Expo Go, use Expo's auth proxy for stable redirect URI
-const redirectUri = AuthSession.makeRedirectUri({
-  useProxy: true,
-});
+// For development with Expo Go, we need to use the web flow
+// The redirect will go through our backend
+const redirectUri = `${process.env.EXPO_PUBLIC_API_URL || 'http://localhost:3000'}/auth/google/callback`;
 
 console.log('🔗 OAuth Redirect URI:', redirectUri);
 console.log('🔑 Google Client ID:', process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID);
@@ -53,7 +52,7 @@ export const exchangeCodeForToken = async (
   try {
     console.log('🔄 Exchanging authorization code for token...');
     console.log('📍 Backend URL:', `${API_URL}/auth/google/token`);
-    
+
     // Exchange the authorization code with our backend
     const response = await fetch(`${API_URL}/auth/google/token`, {
       method: 'POST',
