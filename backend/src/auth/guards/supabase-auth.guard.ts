@@ -4,7 +4,7 @@ import {
   ExecutionContext,
   UnauthorizedException,
 } from '@nestjs/common';
-import { supabase } from '../supabase.config';
+import { getSupabase } from '../supabase.config';
 import { AuthService } from '../auth.service';
 
 @Injectable()
@@ -25,6 +25,7 @@ export class SupabaseAuthGuard implements CanActivate {
 
     try {
       // Verify the JWT token with Supabase
+      const supabase = getSupabase();
       const {
         data: { user },
         error,

@@ -4,10 +4,12 @@ import { WorkspacesController } from './workspaces.controller';
 import { WorkspacesService } from './workspaces.service';
 import { Workspace } from './entities/workspace.entity';
 import { WorkspaceMember } from '../workspace-members/entities/workspace-member.entity';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Workspace, WorkspaceMember]),
+    AuthModule,
   ],
   controllers: [WorkspacesController],
   providers: [WorkspacesService],
