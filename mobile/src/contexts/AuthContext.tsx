@@ -75,7 +75,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       // Create redirect URL for Expo (using the scheme from app.json)
       const redirectUrl = Linking.createURL("/");
-      console.log("Redirect URL:", redirectUrl);
+      console.log("📱 Redirect URL:", redirectUrl);
+      console.log("⚠️  IMPORTANT: Make sure this URL is added to Supabase dashboard:");
+      console.log("   Settings → Authentication → URL Configuration → Redirect URLs");
+      console.log("   Add: financecontrol:///**");
       
       // Get the OAuth URL from Supabase
       const { data, error } = await supabase.auth.signInWithOAuth({
@@ -87,7 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       });
 
       if (error) {
-        console.error("Error getting OAuth URL:", error);
+        console.error("❌ Error getting OAuth URL:", error);
         throw error;
       }
 
@@ -95,7 +98,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         throw new Error("No OAuth URL returned");
       }
 
-      console.log("Opening OAuth URL:", data.url);
+      console.log("🌐 Opening OAuth URL in browser...");
 
       // Open the OAuth URL in the browser
       const result = await WebBrowser.openAuthSessionAsync(
@@ -103,9 +106,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         redirectUrl
       );
 
-      console.log("WebBrowser result:", result);
+      console.log("📊 WebBrowser result type:", result.type);
 
       if (result.type === "success" && result.url) {
+        console.log("✅ OAuth success! Callback URL:", result.url);
+        
         // Parse the URL to extract tokens
         const url = result.url;
         
@@ -113,6 +118,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         const hashParams = new URLSearchParams(url.split("#")[1]);
         const accessToken = hashParams.get("access_token");
         const refreshToken = hashParams.get("refresh_token");
+
+        console.log("🔑 Access token found:", !!accessToken);
+        console.log("🔑 Refresh token found:", !!refreshToken);
 
         if (accessToken && refreshToken) {
           // Set the session manually
@@ -122,17 +130,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
           });
 
           if (sessionError) {
-            console.error("Error setting session:", sessionError);
+            console.error("❌ Error setting session:", sessionError);
             throw sessionError;
           }
 
-          console.log("Session set successfully!");
+          console.log("✅ Session set successfully!");
+        } else {
+          console.error("❌ No tokens found in callback URL");
+          console.log("Full URL:", url);
         }
       } else if (result.type === "cancel") {
-        console.log("User cancelled OAuth");
+        console.log("⚠️  User cancelled OAuth");
+      } else if (result.type === "dismiss") {
+        console.log("⚠️  User dismissed OAuth");
+      } else {
+        console.log("⚠️  Unexpected result type:", result.type);
       }
     } catch (error) {
-      console.error("Error in signInWithGoogle:", error);
+      console.error("❌ Error in signInWithGoogle:", error);
       throw error;
     }
   };
