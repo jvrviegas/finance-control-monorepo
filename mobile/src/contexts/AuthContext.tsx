@@ -74,11 +74,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const signInWithGoogle = async () => {
     try {
       // Create redirect URL for Expo (using the scheme from app.json)
-      const redirectUrl = Linking.createURL("/");
+      // Use a specific path instead of "/" to make Supabase validation happy
+      const redirectUrl = Linking.createURL("auth/callback");
       console.log("📱 Redirect URL:", redirectUrl);
       console.log("⚠️  IMPORTANT: Make sure this URL is added to Supabase dashboard:");
       console.log("   Settings → Authentication → URL Configuration → Redirect URLs");
-      console.log("   Add: financecontrol:///**");
+      console.log("   Add:", redirectUrl);
       
       // Get the OAuth URL from Supabase
       const { data, error } = await supabase.auth.signInWithOAuth({
