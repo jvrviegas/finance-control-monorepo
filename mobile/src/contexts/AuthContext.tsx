@@ -2,6 +2,10 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import api from "../services/api";
+import * as WebBrowser from "expo-web-browser";
+import * as Linking from "expo-linking";
+
+WebBrowser.maybeCompleteAuthSession();
 
 interface User {
   id: string;
@@ -68,15 +72,67 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const signInWithGoogle = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: "exp://localhost:8081", // Will be handled by Supabase
-      },
-    });
+    try {
+      // Create redirect URL for Expo (using the scheme from app.json)
+      const redirectUrl = Linking.createURL("/");
+      console.log("Redirect URL:", redirectUrl);
+      
+      // Get the OAuth URL from Supabase
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: {
+          redirectTo: redirectUrl,
+          skipBrowserRedirect: true,
+        },
+      });
 
-    if (error) {
-      console.error("Error signing in:", error);
+      if (error) {
+        console.error("Error getting OAuth URL:", error);
+        throw error;
+      }
+
+      if (!data?.url) {
+        throw new Error("No OAuth URL returned");
+      }
+
+      console.log("Opening OAuth URL:", data.url);
+
+      // Open the OAuth URL in the browser
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        redirectUrl
+      );
+
+      console.log("WebBrowser result:", result);
+
+      if (result.type === "success" && result.url) {
+        // Parse the URL to extract tokens
+        const url = result.url;
+        
+        // Supabase returns tokens in the URL hash
+        const hashParams = new URLSearchParams(url.split("#")[1]);
+        const accessToken = hashParams.get("access_token");
+        const refreshToken = hashParams.get("refresh_token");
+
+        if (accessToken && refreshToken) {
+          // Set the session manually
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+
+          if (sessionError) {
+            console.error("Error setting session:", sessionError);
+            throw sessionError;
+          }
+
+          console.log("Session set successfully!");
+        }
+      } else if (result.type === "cancel") {
+        console.log("User cancelled OAuth");
+      }
+    } catch (error) {
+      console.error("Error in signInWithGoogle:", error);
       throw error;
     }
   };

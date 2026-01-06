@@ -19,7 +19,7 @@ export default function SettingsScreen() {
       {user && (
         <View style={{ marginBottom: 32 }}>
           <Text style={{ fontSize: 16, color: '#3C3C43', marginBottom: 4 }}>Signed in as:</Text>
-          <Text style={{ fontSize: 18, fontWeight: '600' }}>{user.name}</Text>
+          <Text style={{ fontSize: 18, fontWeight: '600' }}>{user.displayName}</Text>
           <Text style={{ fontSize: 14, color: '#3C3C43' }}>{user.email}</Text>
         </View>
       )}

@@ -1,5 +1,5 @@
 import axios from "axios";
-import { supabase } from "../lib/supabase";
+import { supabase } from "../../lib/supabase";
 
 const API_URL = process.env.EXPO_PUBLIC_API_URL || "http://localhost:3000";
 
