@@ -31,12 +31,23 @@ export default function AccountsScreen() {
   const [error, setError] = useState<string | null>(null);
 
   // TODO: Get workspace ID from context/state
-  const workspaceId = 'temp-workspace-id';
+  // For now, skip loading accounts since we don't have workspace management yet
+  const workspaceId = null; // 'temp-workspace-id';
 
   const loadAccounts = async () => {
     // Don't load if not authenticated
     if (!isAuthenticated) {
       setLoading(false);
+      return;
+    }
+
+    // Skip loading if no workspace ID
+    if (!workspaceId) {
+      console.log('No workspace ID available - skipping account load');
+      setLoading(false);
+      setRefreshing(false);
+      setError(null);
+      setAccounts([]);
       return;
     }
 
@@ -150,17 +161,21 @@ export default function AccountsScreen() {
 
   const renderEmpty = () => (
     <View className="flex-1 justify-center items-center px-8 py-12">
-      <Text className="text-6xl mb-4">💳</Text>
-      <Text className="text-xl font-bold text-gray-900 mb-2">No Accounts Yet</Text>
+      <Text className="text-6xl mb-4">🎉</Text>
+      <Text className="text-xl font-bold text-gray-900 mb-2">Welcome to Finance Control!</Text>
       <Text className="text-base text-gray-500 text-center mb-6">
-        Add your first bank account to start tracking your finances
+        {workspaceId 
+          ? "Add your first bank account to start tracking your finances"
+          : "Workspace management is coming soon. Stay tuned!"}
       </Text>
-      <TouchableOpacity
-        className="bg-blue-500 px-6 py-3 rounded-full"
-        onPress={() => router.push('/accounts/form')}
-      >
-        <Text className="text-white font-semibold">Add Account</Text>
-      </TouchableOpacity>
+      {workspaceId && (
+        <TouchableOpacity
+          className="bg-blue-500 px-6 py-3 rounded-full"
+          onPress={() => router.push('/accounts/form')}
+        >
+          <Text className="text-white font-semibold">Add Account</Text>
+        </TouchableOpacity>
+      )}
     </View>
   );
 
