@@ -1,10 +1,15 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Inject, forwardRef } from '@nestjs/common';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/entities/user.entity';
+import { WorkspacesService } from '../workspaces/workspaces.service';
 
 @Injectable()
 export class AuthService {
-  constructor(private usersService: UsersService) {}
+  constructor(
+    private usersService: UsersService,
+    @Inject(forwardRef(() => WorkspacesService))
+    private workspacesService: WorkspacesService,
+  ) {}
 
   /**
    * Syncs a Supabase user with our local database
@@ -20,6 +25,8 @@ export class AuthService {
     let user = await this.usersService.findByGoogleId(
       supabaseUser.providerAccountId,
     );
+
+    let isNewUser = false;
 
     if (!user) {
       // Check if user exists by email
@@ -41,6 +48,30 @@ export class AuthService {
           email: supabaseUser.email,
           displayName: supabaseUser.email.split('@')[0], // Use email prefix as display name
         });
+        isNewUser = true;
+      }
+    }
+
+    // Ensure user has at least one workspace
+    const userWorkspaces = await this.workspacesService.findAll(user.id);
+    if (userWorkspaces.length === 0) {
+      const defaultWorkspace = await this.workspacesService.create(
+        {
+          name: 'Personal',
+          currency: 'USD',
+        },
+        user.id,
+      );
+
+      // Set as default workspace
+      await this.usersService.update(user.id, {
+        defaultWorkspaceId: defaultWorkspace.id,
+      });
+      
+      // Refresh user object
+      const updatedUser = await this.usersService.findById(user.id);
+      if (updatedUser) {
+        user = updatedUser;
       }
     }
 
