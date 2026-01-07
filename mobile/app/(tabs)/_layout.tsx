@@ -35,6 +35,18 @@ export default function TabsLayout() {
           ),
         }}
       />
+
+      <Tabs.Screen
+        name="transactions"
+        options={{
+          title: 'History',
+          tabBarIcon: ({ color }) => (
+            <View className="items-center justify-center">
+              <Text style={{ color, fontSize: 24 }}>📝</Text>
+            </View>
+          ),
+        }}
+      />
       
       <Tabs.Screen
         name="add"
