@@ -10,6 +10,7 @@ import { WorkspaceMembersModule } from './workspace-members/workspace-members.mo
 import { BankAccountsModule } from './bank-accounts/bank-accounts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { BudgetsModule } from './budgets/budgets.module';
+import { TransactionsModule } from './transactions/transactions.module';
 
 @Module({
   imports: [
@@ -40,6 +41,7 @@ import { BudgetsModule } from './budgets/budgets.module';
     BankAccountsModule,
     CategoriesModule,
     BudgetsModule,
+    TransactionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
