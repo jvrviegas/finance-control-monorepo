@@ -4,11 +4,15 @@ import { WorkspaceInvitationsService } from './workspace-invitations.service';
 import { WorkspaceInvitationsController, PublicInvitationsController } from './workspace-invitations.controller';
 import { WorkspaceInvitation } from './entities/workspace-invitation.entity';
 import { AuthModule } from '../auth/auth.module';
+import { WorkspacesModule } from '../workspaces/workspaces.module';
+import { UsersModule } from '../users/users.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([WorkspaceInvitation]),
     AuthModule,
+    WorkspacesModule,
+    UsersModule,
   ],
   controllers: [WorkspaceInvitationsController, PublicInvitationsController],
   providers: [WorkspaceInvitationsService],

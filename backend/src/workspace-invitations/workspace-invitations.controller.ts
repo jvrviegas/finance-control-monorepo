@@ -60,4 +60,10 @@ export class PublicInvitationsController {
   findOne(@Param('token') token: string) {
     return this.invitationsService.findOneByToken(token);
   }
+
+  @Post(':token/accept')
+  @UseGuards(SupabaseAuthGuard)
+  accept(@Param('token') token: string, @CurrentUser() user: any) {
+    return this.invitationsService.accept(token, user.userId);
+  }
 }

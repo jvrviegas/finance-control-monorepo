@@ -12,6 +12,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-invitations.module';
+import { NotificationsModule } from './notifications/notifications.module';
 
 @Module({
   imports: [
@@ -44,6 +45,7 @@ import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-in
     BudgetsModule,
     TransactionsModule,
     WorkspaceInvitationsModule,
+    NotificationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

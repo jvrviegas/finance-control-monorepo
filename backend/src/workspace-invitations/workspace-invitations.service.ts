@@ -2,7 +2,6 @@ import {
   Injectable,
   NotFoundException,
   BadRequestException,
-  ForbiddenException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -12,12 +11,18 @@ import {
 } from './entities/workspace-invitation.entity';
 import { CreateInvitationDto } from './dto/create-invitation.dto';
 import { randomBytes } from 'crypto';
+import { WorkspacesService } from '../workspaces/workspaces.service';
+import { NotificationsService } from '../notifications/notifications.service';
+import { UsersService } from '../users/users.service';
 
 @Injectable()
 export class WorkspaceInvitationsService {
   constructor(
     @InjectRepository(WorkspaceInvitation)
     private readonly invitationRepository: Repository<WorkspaceInvitation>,
+    private readonly workspacesService: WorkspacesService,
+    private readonly notificationsService: NotificationsService,
+    private readonly usersService: UsersService,
   ) {}
 
   async create(
@@ -57,7 +62,20 @@ export class WorkspaceInvitationsService {
       expiresAt,
     });
 
-    return this.invitationRepository.save(invitation);
+    const savedInvitation = await this.invitationRepository.save(invitation);
+
+    // Send notification
+    const workspace = await this.workspacesService.findOne(workspaceId, invitedById);
+    const inviter = await this.usersService.findById(invitedById);
+    
+    await this.notificationsService.sendInvitationEmail(
+      savedInvitation.email,
+      workspace.name,
+      inviter?.displayName || inviter?.email || 'Someone',
+      savedInvitation.token,
+    );
+
+    return savedInvitation;
   }
 
   async findAll(workspaceId: string): Promise<WorkspaceInvitation[]> {
@@ -88,6 +106,33 @@ export class WorkspaceInvitationsService {
     }
 
     return invitation;
+  }
+
+  async accept(token: string, userId: string): Promise<void> {
+    const invitation = await this.findOneByToken(token);
+    const user = await this.usersService.findById(userId);
+
+    await this.workspacesService.addMember(
+      invitation.workspaceId,
+      userId,
+      invitation.role,
+      invitation.invitedById,
+    );
+
+    invitation.status = InvitationStatus.ACCEPTED;
+    await this.invitationRepository.save(invitation);
+
+    // Notify inviter
+    const workspace = await this.workspacesService.findOne(invitation.workspaceId, userId);
+    const inviter = await this.usersService.findById(invitation.invitedById);
+
+    if (inviter) {
+      await this.notificationsService.sendInvitationAcceptedEmail(
+        inviter.email,
+        workspace.name,
+        user?.displayName || user?.email || 'A new member',
+      );
+    }
   }
 
   async remove(workspaceId: string, id: string): Promise<void> {
