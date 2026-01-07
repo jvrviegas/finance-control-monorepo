@@ -5,9 +5,15 @@ import { TransactionsController } from './transactions.controller';
 import { Transaction } from './entities/transaction.entity';
 import { BankAccount } from '../bank-accounts/entities/bank-account.entity';
 import { Budget } from '../budgets/entities/budget.entity';
+import { AuthModule } from '../auth/auth.module';
+import { WorkspaceMembersModule } from '../workspace-members/workspace-members.module';
 
 @Module({
-  imports: [TypeOrmModule.forFeature([Transaction, BankAccount, Budget])],
+  imports: [
+    TypeOrmModule.forFeature([Transaction, BankAccount, Budget]),
+    AuthModule,
+    WorkspaceMembersModule,
+  ],
   controllers: [TransactionsController],
   providers: [TransactionsService],
   exports: [TransactionsService],

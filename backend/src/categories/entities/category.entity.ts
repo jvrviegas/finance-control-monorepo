@@ -33,7 +33,7 @@ export class Category extends BaseEntity {
   @Column({ nullable: true })
   color: string;
 
-  @Column({ name: 'parent_id', nullable: true })
+  @Column({ name: 'parent_id', type: 'uuid', nullable: true })
   parentId: string | null;
 
   @ManyToOne(() => Category, (category) => category.children, {

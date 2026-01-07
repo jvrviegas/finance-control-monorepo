@@ -12,7 +12,7 @@ export class ActivityLog extends BaseEntity {
   @JoinColumn({ name: 'workspace_id' })
   workspace: Workspace;
 
-  @Column({ name: 'user_id', nullable: true })
+  @Column({ name: 'user_id', type: 'uuid', nullable: true })
   userId: string | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
@@ -25,7 +25,7 @@ export class ActivityLog extends BaseEntity {
   @Column({ name: 'resource_type' })
   resourceType: string;
 
-  @Column({ name: 'resource_id', nullable: true })
+  @Column({ name: 'resource_id', type: 'uuid', nullable: true })
   resourceId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })

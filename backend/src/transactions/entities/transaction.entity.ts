@@ -33,14 +33,14 @@ export class Transaction extends BaseEntity {
   @JoinColumn({ name: 'account_id' })
   account: BankAccount;
 
-  @Column({ name: 'category_id', nullable: true })
+  @Column({ name: 'category_id', type: 'uuid', nullable: true })
   categoryId: string | null;
 
   @ManyToOne(() => Category, { nullable: true, onDelete: 'SET NULL' })
   @JoinColumn({ name: 'category_id' })
   category: Category | null;
 
-  @Column({ name: 'budget_id', nullable: true })
+  @Column({ name: 'budget_id', type: 'uuid', nullable: true })
   budgetId: string | null;
 
   @ManyToOne(() => Budget, { nullable: true, onDelete: 'SET NULL' })
@@ -75,7 +75,7 @@ export class Transaction extends BaseEntity {
   })
   status: TransactionStatus;
 
-  @Column({ name: 'to_account_id', nullable: true })
+  @Column({ name: 'to_account_id', type: 'uuid', nullable: true })
   toAccountId: string | null;
 
   @ManyToOne(() => BankAccount, { nullable: true })
