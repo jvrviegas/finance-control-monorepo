@@ -124,16 +124,28 @@ export class WorkspacesService {
 
   async removeMember(workspaceId: string, memberUserId: string, requestingUserId: string): Promise<void> {
     // Check if requester has admin access
-    await this.checkAccess(workspaceId, requestingUserId, [WorkspaceRole.OWNER, WorkspaceRole.ADMIN]);
+    const requester = await this.checkAccess(workspaceId, requestingUserId, [WorkspaceRole.OWNER, WorkspaceRole.ADMIN]);
 
-    const result = await this.workspaceMembersRepository.delete({
-      workspaceId,
-      userId: memberUserId,
+    // Check if member exists
+    const member = await this.workspaceMembersRepository.findOne({
+      where: { workspaceId, userId: memberUserId },
     });
 
-    if (result.affected === 0) {
+    if (!member) {
       throw new NotFoundException('Member not found in workspace');
     }
+
+    // Safety: prevent removing the last owner
+    if (member.role === WorkspaceRole.OWNER) {
+      const ownerCount = await this.workspaceMembersRepository.count({
+        where: { workspaceId, role: WorkspaceRole.OWNER },
+      });
+      if (ownerCount <= 1) {
+        throw new ForbiddenException('Cannot remove the last owner of the workspace');
+      }
+    }
+
+    await this.workspaceMembersRepository.remove(member);
   }
 
   async updateMemberRole(
@@ -151,6 +163,16 @@ export class WorkspacesService {
 
     if (!member) {
       throw new NotFoundException('Member not found in workspace');
+    }
+
+    // Safety: prevent changing the last owner's role
+    if (member.role === WorkspaceRole.OWNER && role !== WorkspaceRole.OWNER) {
+      const ownerCount = await this.workspaceMembersRepository.count({
+        where: { workspaceId, role: WorkspaceRole.OWNER },
+      });
+      if (ownerCount <= 1) {
+        throw new ForbiddenException('Cannot change the role of the last owner');
+      }
     }
 
     member.role = role;
