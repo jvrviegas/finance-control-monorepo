@@ -1,6 +1,6 @@
 import { Slot, useRouter, useSegments } from 'expo-router';
 import { useEffect } from 'react';
-import { AuthProvider, useAuth } from '../src/contexts/AuthContext';
+import { AuthProvider, useAuth, WorkspaceProvider } from '../src/contexts';
 import '../global.css';
 
 function RootLayoutNav() {
@@ -28,7 +28,9 @@ function RootLayoutNav() {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <RootLayoutNav />
+      <WorkspaceProvider>
+        <RootLayoutNav />
+      </WorkspaceProvider>
     </AuthProvider>
   );
 }
