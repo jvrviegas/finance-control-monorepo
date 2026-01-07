@@ -11,6 +11,7 @@ import { BankAccountsModule } from './bank-accounts/bank-accounts.module';
 import { CategoriesModule } from './categories/categories.module';
 import { BudgetsModule } from './budgets/budgets.module';
 import { TransactionsModule } from './transactions/transactions.module';
+import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-invitations.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { TransactionsModule } from './transactions/transactions.module';
     CategoriesModule,
     BudgetsModule,
     TransactionsModule,
+    WorkspaceInvitationsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
