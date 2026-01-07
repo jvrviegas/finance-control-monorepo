@@ -17,6 +17,7 @@ import {
   RequireWorkspaceRoles,
 } from '../auth/guards/workspace-access.guard';
 import { WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
 @Controller('workspaces/:workspaceId/transactions')
 @UseGuards(SupabaseAuthGuard, WorkspaceAccessGuard)
@@ -31,9 +32,10 @@ export class TransactionsController {
   )
   create(
     @Param('workspaceId') workspaceId: string,
+    @CurrentUser() user: any,
     @Body() createTransactionDto: CreateTransactionDto,
   ) {
-    return this.transactionsService.create(workspaceId, createTransactionDto);
+    return this.transactionsService.create(workspaceId, user.userId, createTransactionDto);
   }
 
   @Get()
@@ -55,18 +57,24 @@ export class TransactionsController {
   update(
     @Param('workspaceId') workspaceId: string,
     @Param('id') id: string,
+    @CurrentUser() user: any,
     @Body() updateTransactionDto: UpdateTransactionDto,
   ) {
     return this.transactionsService.update(
       workspaceId,
       id,
+      user.userId,
       updateTransactionDto,
     );
   }
 
   @Delete(':id')
   @RequireWorkspaceRoles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
-  remove(@Param('workspaceId') workspaceId: string, @Param('id') id: string) {
-    return this.transactionsService.remove(workspaceId, id);
+  remove(
+    @Param('workspaceId') workspaceId: string, 
+    @Param('id') id: string,
+    @CurrentUser() user: any,
+  ) {
+    return this.transactionsService.remove(workspaceId, id, user.userId);
   }
 }

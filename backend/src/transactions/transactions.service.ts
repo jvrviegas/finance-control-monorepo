@@ -10,6 +10,7 @@ import { CreateTransactionDto } from './dto/create-transaction.dto';
 import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { BankAccount } from '../bank-accounts/entities/bank-account.entity';
 import { Budget } from '../budgets/entities/budget.entity';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 
 @Injectable()
 export class TransactionsService {
@@ -21,10 +22,12 @@ export class TransactionsService {
     @InjectRepository(Budget)
     private readonly budgetRepository: Repository<Budget>,
     private dataSource: DataSource,
+    private readonly activityLogService: ActivityLogService,
   ) {}
 
   async create(
     workspaceId: string,
+    userId: string,
     createTransactionDto: CreateTransactionDto,
   ): Promise<Transaction> {
     const queryRunner = this.dataSource.createQueryRunner();
@@ -35,7 +38,6 @@ export class TransactionsService {
       const { accountId, budgetId, amount, type, toAccountId } =
         createTransactionDto;
 
-      // 1. Validate Account
       const account = await queryRunner.manager.findOne(BankAccount, {
         where: { id: accountId, workspaceId },
       });
@@ -43,16 +45,13 @@ export class TransactionsService {
         throw new NotFoundException('Bank account not found');
       }
 
-      // 2. Update Account Balance
       if (type === TransactionType.EXPENSE) {
         account.balance = Number(account.balance) - Number(amount);
       } else if (type === TransactionType.INCOME) {
         account.balance = Number(account.balance) + Number(amount);
       } else if (type === TransactionType.TRANSFER) {
         if (!toAccountId) {
-          throw new BadRequestException(
-            'Target account is required for transfers',
-          );
+          throw new BadRequestException('Target account is required for transfers');
         }
         const toAccount = await queryRunner.manager.findOne(BankAccount, {
           where: { id: toAccountId, workspaceId },
@@ -66,7 +65,6 @@ export class TransactionsService {
       }
       await queryRunner.manager.save(account);
 
-      // 3. Update Budget Spent (if applicable)
       if (type === TransactionType.EXPENSE && budgetId) {
         const budget = await queryRunner.manager.findOne(Budget, {
           where: { id: budgetId, workspaceId },
@@ -77,7 +75,6 @@ export class TransactionsService {
         }
       }
 
-      // 4. Create Transaction
       const transaction = queryRunner.manager.create(Transaction, {
         ...createTransactionDto,
         workspaceId,
@@ -85,6 +82,15 @@ export class TransactionsService {
       });
 
       const savedTransaction = await queryRunner.manager.save(transaction);
+
+      await this.activityLogService.log(
+        workspaceId,
+        userId,
+        'TRANSACTION_CREATED',
+        'transaction',
+        savedTransaction.id,
+        { amount: savedTransaction.amount, type: savedTransaction.type },
+      );
 
       await queryRunner.commitTransaction();
       return savedTransaction;
@@ -120,12 +126,9 @@ export class TransactionsService {
   async update(
     workspaceId: string,
     id: string,
+    userId: string,
     updateTransactionDto: UpdateTransactionDto,
   ): Promise<Transaction> {
-    // This is more complex because we need to revert old changes and apply new ones
-    // For simplicity in this initial implementation, I'll restrict what can be updated
-    // or implement the full revert logic.
-    
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -138,19 +141,25 @@ export class TransactionsService {
         throw new NotFoundException('Transaction not found');
       }
 
-      // 1. Revert old balance/budget changes
       await this.revertTransactionChanges(queryRunner.manager, transaction);
 
-      // 2. Apply new changes (similar to create logic but on the same entity)
       const updatedTransaction = Object.assign(transaction, {
         ...updateTransactionDto,
         date: updateTransactionDto.date ? new Date(updateTransactionDto.date) : transaction.date,
       });
 
-      // 3. Apply new balance/budget changes
       await this.applyTransactionChanges(queryRunner.manager, updatedTransaction);
 
       const savedTransaction = await queryRunner.manager.save(updatedTransaction);
+
+      await this.activityLogService.log(
+        workspaceId,
+        userId,
+        'TRANSACTION_UPDATED',
+        'transaction',
+        savedTransaction.id,
+        { amount: savedTransaction.amount, type: savedTransaction.type },
+      );
 
       await queryRunner.commitTransaction();
       return savedTransaction;
@@ -162,7 +171,7 @@ export class TransactionsService {
     }
   }
 
-  async remove(workspaceId: string, id: string): Promise<void> {
+  async remove(workspaceId: string, id: string, userId: string): Promise<void> {
     const queryRunner = this.dataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
@@ -175,10 +184,18 @@ export class TransactionsService {
         throw new NotFoundException('Transaction not found');
       }
 
-      // Revert changes
       await this.revertTransactionChanges(queryRunner.manager, transaction);
 
       await queryRunner.manager.remove(transaction);
+
+      await this.activityLogService.log(
+        workspaceId,
+        userId,
+        'TRANSACTION_DELETED',
+        'transaction',
+        id,
+        { amount: transaction.amount, type: transaction.type },
+      );
 
       await queryRunner.commitTransaction();
     } catch (err) {

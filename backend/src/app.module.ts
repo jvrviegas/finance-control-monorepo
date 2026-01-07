@@ -13,6 +13,7 @@ import { BudgetsModule } from './budgets/budgets.module';
 import { TransactionsModule } from './transactions/transactions.module';
 import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-invitations.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ActivityLogModule } from './activity-log/activity-log.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { NotificationsModule } from './notifications/notifications.module';
     TransactionsModule,
     WorkspaceInvitationsModule,
     NotificationsModule,
+    ActivityLogModule,
   ],
   controllers: [AppController],
   providers: [AppService],
