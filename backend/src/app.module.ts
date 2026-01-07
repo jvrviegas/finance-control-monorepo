@@ -8,6 +8,7 @@ import { UsersModule } from './users/users.module';
 import { WorkspacesModule } from './workspaces/workspaces.module';
 import { WorkspaceMembersModule } from './workspace-members/workspace-members.module';
 import { BankAccountsModule } from './bank-accounts/bank-accounts.module';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { BankAccountsModule } from './bank-accounts/bank-accounts.module';
     WorkspacesModule,
     WorkspaceMembersModule,
     BankAccountsModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],
