@@ -1,5 +1,12 @@
 import api from './index';
 
+export enum WorkspaceRole {
+  OWNER = 'owner',
+  ADMIN = 'admin',
+  EDITOR = 'editor',
+  VIEWER = 'viewer',
+}
+
 export interface Workspace {
   id: string;
   name: string;
