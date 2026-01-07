@@ -51,7 +51,8 @@ export default function SettingsScreen() {
             <View className="bg-systemBackground border-t border-systemGray6">
               <SettingRow title="Categories" color="#34C759" onPress={() => router.push('/categories')} />
               <SettingRow title="Budgets" color="#FF9500" onPress={() => router.push('/budgets')} />
-              <SettingRow title="Members" color="#5856D6" onPress={() => {}} />
+              <SettingRow title="Transfer Funds" color="#5856D6" onPress={() => router.push('/transfers/new')} />
+              <SettingRow title="Members" color="#8E8E93" onPress={() => {}} />
             </View>
           </View>
 

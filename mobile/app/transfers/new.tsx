@@ -1,0 +1,191 @@
+import React, { useState, useEffect } from 'react';
+import { View, Text, TouchableOpacity, ScrollView, SafeAreaView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useWorkspace } from '../../src/contexts/WorkspaceContext';
+import { transactionsApi, TransactionType } from '../../src/services/api/transactions';
+import { bankAccountsApi, BankAccount } from '../../src/services/api/bankAccounts';
+import { Input, Button } from '../../src/components';
+
+export default function NewTransferScreen() {
+  const router = useRouter();
+  const { currentWorkspace } = useWorkspace();
+  
+  const [amount, setAmount] = useState('');
+  const [description, setDescription] = useState('Transfer');
+  const [fromAccountId, setFromAccountId] = useState<string | undefined>(undefined);
+  const [toAccountId, setToAccountId] = useState<string | undefined>(undefined);
+  
+  const [accounts, setAccounts] = useState<BankAccount[]>([]);
+  const [loading, setLoading] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (currentWorkspace) {
+      loadAccounts();
+    }
+  }, [currentWorkspace]);
+
+  const loadAccounts = async () => {
+    if (!currentWorkspace) return;
+    try {
+      setLoading(true);
+      const data = await bankAccountsApi.getAll(currentWorkspace.id);
+      setAccounts(data);
+      
+      if (data.length >= 2) {
+        setFromAccountId(data[0].id);
+        setToAccountId(data[1].id);
+      }
+    } catch (error) {
+      console.error('Error loading accounts:', error);
+      Alert.alert('Error', 'Failed to load accounts');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!currentWorkspace) return;
+    
+    if (!amount || isNaN(parseFloat(amount))) {
+      Alert.alert('Error', 'Please enter a valid amount');
+      return;
+    }
+    if (!fromAccountId || !toAccountId) {
+      Alert.alert('Error', 'Please select both accounts');
+      return;
+    }
+    if (fromAccountId === toAccountId) {
+      Alert.alert('Error', 'Source and destination accounts must be different');
+      return;
+    }
+
+    try {
+      setSubmitting(true);
+      await transactionsApi.create(currentWorkspace.id, {
+        amount: parseFloat(amount),
+        description,
+        type: TransactionType.TRANSFER,
+        date: new Date().toISOString(),
+        accountId: fromAccountId,
+        toAccountId: toAccountId,
+      });
+      router.back();
+    } catch (error) {
+      console.error('Error creating transfer:', error);
+      Alert.alert('Error', 'Failed to create transfer');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <View className="flex-1 items-center justify-center bg-systemBackground">
+        <ActivityIndicator size="large" color="#007AFF" />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaView className="flex-1 bg-systemBackground">
+      <View className="px-4 py-4 border-b border-systemGray6 flex-row items-center justify-between">
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text className="text-systemBlue text-lg">Cancel</Text>
+        </TouchableOpacity>
+        <Text className="text-lg font-bold text-label">New Transfer</Text>
+        <View style={{ width: 50 }} />
+      </View>
+
+      <KeyboardAvoidingView 
+        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        className="flex-1"
+      >
+        <ScrollView className="flex-1 px-4 py-6">
+          {/* Amount Input */}
+          <View className="items-center mb-8">
+            <Text className="text-secondaryLabel mb-2">Amount</Text>
+            <View className="flex-row items-center">
+              <Text className="text-4xl font-bold text-label mr-1">$</Text>
+              <Input
+                value={amount}
+                onChangeText={setAmount}
+                placeholder="0.00"
+                keyboardType="decimal-pad"
+                containerStyle={{ minWidth: 150 }}
+                style={{ fontSize: 40, fontWeight: 'bold', textAlign: 'center', backgroundColor: 'transparent', padding: 0 }}
+                placeholderTextColor="#C7C7CC"
+                autoFocus
+              />
+            </View>
+          </View>
+
+          <View className="space-y-6">
+            {/* From Account */}
+            <View>
+              <Text className="text-sm font-medium text-systemGray mb-2">From Account</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
+                {accounts.map((acc) => (
+                  <TouchableOpacity
+                    key={acc.id}
+                    onPress={() => setFromAccountId(acc.id)}
+                    className={`px-4 py-3 rounded-xl border ${fromAccountId === acc.id ? 'bg-systemRed border-systemRed' : 'bg-systemGray6 border-transparent'}`}
+                  >
+                    <Text className={`font-semibold ${fromAccountId === acc.id ? 'text-white' : 'text-label'}`}>
+                      {acc.name}
+                    </Text>
+                    <Text className={`text-xs ${fromAccountId === acc.id ? 'text-white/80' : 'text-secondaryLabel'}`}>
+                      ${acc.balance.toLocaleString()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+
+            {/* Arrow Icon */}
+            <View className="items-center">
+              <Text className="text-2xl text-systemGray">↓</Text>
+            </View>
+
+            {/* To Account */}
+            <View>
+              <Text className="text-sm font-medium text-systemGray mb-2">To Account</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
+                {accounts.map((acc) => (
+                  <TouchableOpacity
+                    key={acc.id}
+                    onPress={() => setToAccountId(acc.id)}
+                    className={`px-4 py-3 rounded-xl border ${toAccountId === acc.id ? 'bg-systemGreen border-systemGreen' : 'bg-systemGray6 border-transparent'}`}
+                  >
+                    <Text className={`font-semibold ${toAccountId === acc.id ? 'text-white' : 'text-label'}`}>
+                      {acc.name}
+                    </Text>
+                    <Text className={`text-xs ${toAccountId === acc.id ? 'text-white/80' : 'text-secondaryLabel'}`}>
+                      ${acc.balance.toLocaleString()}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            </View>
+
+            <Input
+              label="Description"
+              value={description}
+              onChangeText={setDescription}
+              placeholder="e.g. Savings transfer"
+            />
+          </View>
+        </ScrollView>
+
+        <View className="p-4 bg-systemBackground border-t border-systemGray6">
+          <Button
+            title="Transfer Funds"
+            onPress={handleSubmit}
+            loading={submitting}
+            disabled={submitting}
+          />
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
+  );
+}
