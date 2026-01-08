@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Workspace, workspacesApi } from '../services/api/workspaces';
 import { useAuth } from './AuthContext';
+import { useWebSocket } from './WebSocketContext';
 
 interface WorkspaceContextData {
   currentWorkspace: Workspace | null;
@@ -15,6 +16,7 @@ const WorkspaceContext = createContext<WorkspaceContextData>({} as WorkspaceCont
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isAuthenticated } = useAuth();
+  const webSocket = useWebSocket();
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(false);
@@ -27,6 +29,24 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setCurrentWorkspace(null);
     }
   }, [isAuthenticated]);
+
+  // Join workspace room when WebSocket connects and workspace is selected
+  useEffect(() => {
+    if (currentWorkspace && webSocket.isConnected) {
+      webSocket.joinWorkspace(currentWorkspace.id).catch((error) => {
+        console.error('Error joining workspace:', error);
+      });
+    }
+
+    return () => {
+      // Leave workspace room on cleanup
+      if (currentWorkspace && webSocket.isConnected) {
+        webSocket.leaveWorkspace(currentWorkspace.id).catch((error) => {
+          console.error('Error leaving workspace:', error);
+        });
+      }
+    };
+  }, [currentWorkspace, webSocket.isConnected]);
 
   const loadWorkspaces = async () => {
     try {
@@ -54,8 +74,26 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   };
 
   const selectWorkspace = async (workspace: Workspace) => {
+    // Leave current workspace room if connected
+    if (currentWorkspace && webSocket.isConnected) {
+      try {
+        await webSocket.leaveWorkspace(currentWorkspace.id);
+      } catch (error) {
+        console.error('Error leaving workspace:', error);
+      }
+    }
+
     setCurrentWorkspace(workspace);
     await AsyncStorage.setItem('@finance_control:workspace_id', workspace.id);
+
+    // Join new workspace room
+    if (webSocket.isConnected) {
+      try {
+        await webSocket.joinWorkspace(workspace.id);
+      } catch (error) {
+        console.error('Error joining workspace:', error);
+      }
+    }
   };
 
   const refreshWorkspaces = async () => {

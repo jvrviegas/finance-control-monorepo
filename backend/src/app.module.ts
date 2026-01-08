@@ -14,6 +14,7 @@ import { TransactionsModule } from './transactions/transactions.module';
 import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-invitations.module';
 import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
+import { WebsocketModule } from './websocket/websocket.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { ActivityLogModule } from './activity-log/activity-log.module';
     WorkspaceInvitationsModule,
     NotificationsModule,
     ActivityLogModule,
+    WebsocketModule,
   ],
   controllers: [AppController],
   providers: [AppService],
