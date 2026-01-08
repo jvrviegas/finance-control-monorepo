@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { bankAccountsApi, BankAccount, AccountType } from '../../src/services/api/bankAccounts';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 
 const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   [AccountType.CHECKING]: 'Checking',
@@ -25,14 +26,13 @@ const ACCOUNT_TYPE_COLORS: Record<AccountType, string> = {
 export default function AccountsScreen() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { currentWorkspace } = useWorkspace();
   const [accounts, setAccounts] = useState<BankAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // TODO: Get workspace ID from context/state
-  // For now, skip loading accounts since we don't have workspace management yet
-  const workspaceId = null; // 'temp-workspace-id';
+  const workspaceId = currentWorkspace?.id;
 
   const loadAccounts = async () => {
     // Don't load if not authenticated
@@ -65,13 +65,13 @@ export default function AccountsScreen() {
   };
 
   useEffect(() => {
-    // Only load accounts when auth is ready and user is authenticated
-    if (!authLoading && isAuthenticated) {
+    // Only load accounts when auth is ready, user is authenticated, and workspace is available
+    if (!authLoading && isAuthenticated && currentWorkspace) {
       loadAccounts();
-    } else if (!authLoading && !isAuthenticated) {
+    } else if (!authLoading && (!isAuthenticated || !currentWorkspace)) {
       setLoading(false);
     }
-  }, [authLoading, isAuthenticated]);
+  }, [authLoading, isAuthenticated, currentWorkspace]);
 
   const handleRefresh = () => {
     setRefreshing(true);

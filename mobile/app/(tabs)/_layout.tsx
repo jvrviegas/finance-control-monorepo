@@ -47,6 +47,53 @@ export default function TabsLayout() {
           ),
         }}
       />
+      
+      <Tabs.Screen
+        name="add"
+        options={{
+          title: '',
+          tabBarIcon: () => null,
+          tabBarButton: (props) => (
+            <View
+              style={{
+                flex: 1,
+                justifyContent: 'center',
+                alignItems: 'center',
+                position: 'relative',
+              }}
+            >
+              <TouchableOpacity
+                {...(props as any)}
+                onPress={() => router.push('/transactions/new')}
+                style={{
+                  position: 'absolute',
+                  bottom: 20,
+                  width: 60,
+                  height: 60,
+                  borderRadius: 30,
+                  backgroundColor: '#007AFF',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 3 },
+                  shadowOpacity: 0.27,
+                  shadowRadius: 4.65,
+                  elevation: 6,
+                  borderWidth: 3,
+                  borderColor: '#FFFFFF',
+                }}
+              >
+                <Text style={{ color: 'white', fontSize: 32, fontWeight: '300' }}>+</Text>
+              </TouchableOpacity>
+            </View>
+          ),
+        }}
+        listeners={() => ({
+          tabPress: (e) => {
+            e.preventDefault(); // Prevent navigation to the dummy screen
+          },
+        })}
+      />
 
       <Tabs.Screen
         name="activity"
@@ -58,29 +105,6 @@ export default function TabsLayout() {
             </View>
           ),
         }}
-      />
-      
-      <Tabs.Screen
-        name="add"
-        options={{
-          title: 'Add',
-          tabBarButton: (props) => (
-            <TouchableOpacity
-              {...(props as any)}
-              onPress={() => router.push('/transactions/new')}
-              className="top-[-20]"
-            >
-              <View className="w-14 h-14 rounded-full bg-systemBlue items-center justify-center shadow-lg shadow-blue-500/30">
-                <Text className="text-white text-3xl font-light mb-1">+</Text>
-              </View>
-            </TouchableOpacity>
-          ),
-        }}
-        listeners={() => ({
-          tabPress: (e) => {
-            e.preventDefault(); // Prevent navigation to the dummy screen
-          },
-        })}
       />
 
       <Tabs.Screen

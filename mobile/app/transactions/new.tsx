@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
@@ -136,55 +136,70 @@ export default function NewTransactionScreen() {
           <View className="items-center mb-8">
             <Text className="text-secondaryLabel mb-2">Amount</Text>
             <View className="flex-row items-center">
-              <Text className="text-4xl font-bold text-label mr-1">$</Text>
-              <Input
+              <Text className="text-4xl font-bold text-label mr-2">$</Text>
+              <TextInput
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
                 keyboardType="decimal-pad"
-                containerStyle={{ minWidth: 150 }}
-                style={{ fontSize: 40, fontWeight: 'bold', textAlign: 'center', backgroundColor: 'transparent', padding: 0 }}
                 placeholderTextColor="#C7C7CC"
                 autoFocus
+                style={{
+                  fontSize: 40,
+                  fontWeight: 'bold',
+                  textAlign: 'center',
+                  color: '#000000',
+                  minWidth: 150,
+                  padding: 0,
+                }}
               />
             </View>
           </View>
 
-          <View className="space-y-4">
-            <Input
-              label="Description"
-              value={description}
-              onChangeText={setDescription}
-              placeholder="What is this for?"
-            />
+          <View>
+            <View className="mb-6">
+              <Input
+                label="Description"
+                value={description}
+                onChangeText={setDescription}
+                placeholder="What is this for?"
+              />
+            </View>
 
             {/* Account Selector */}
-            <View>
+            <View className="mb-6">
               <Text className="text-sm font-medium text-systemGray mb-2">Account</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
-                {accounts.map((acc) => (
-                  <TouchableOpacity
-                    key={acc.id}
-                    onPress={() => setAccountId(acc.id)}
-                    className="px-4 py-3 rounded-xl border"
-                    style={accountId === acc.id ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
-                  >
-                    <Text style={accountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
-                      {acc.name}
-                    </Text>
-                    <Text style={accountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
-                      ${acc.balance.toLocaleString()}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              {accounts.length === 0 ? (
+                <View className="px-4 py-6 bg-systemGray6 rounded-xl items-center">
+                  <Text className="text-secondaryLabel text-center">No accounts available</Text>
+                  <Text className="text-xs text-systemGray text-center mt-1">Create an account first</Text>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {accounts.map((acc) => (
+                    <TouchableOpacity
+                      key={acc.id}
+                      onPress={() => setAccountId(acc.id)}
+                      className="px-4 py-3 rounded-xl border"
+                      style={accountId === acc.id ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
+                    >
+                      <Text style={accountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
+                        {acc.name}
+                      </Text>
+                      <Text style={accountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
+                        ${acc.balance.toLocaleString()}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
 
             {/* Category Selector */}
             {type !== TransactionType.TRANSFER && (
-              <View>
+              <View className="mb-6">
                 <Text className="text-sm font-medium text-systemGray mb-2">Category</Text>
-                <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
                   <TouchableOpacity
                     onPress={() => setCategoryId(undefined)}
                     className="px-4 py-3 rounded-xl border"
