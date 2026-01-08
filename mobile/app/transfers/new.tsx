@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
@@ -107,68 +107,88 @@ export default function NewTransferScreen() {
           <View className="items-center mb-8">
             <Text className="text-secondaryLabel mb-2">Amount</Text>
             <View className="flex-row items-center">
-              <Text className="text-4xl font-bold text-label mr-1">$</Text>
-              <Input
+              <Text className="text-4xl font-bold text-label mr-2">$</Text>
+              <TextInput
                 value={amount}
                 onChangeText={setAmount}
                 placeholder="0.00"
                 keyboardType="decimal-pad"
-                containerStyle={{ minWidth: 150 }}
-                style={{ fontSize: 40, fontWeight: 'bold', textAlign: 'center', backgroundColor: 'transparent', padding: 0 }}
                 placeholderTextColor="#C7C7CC"
                 autoFocus
+                style={{
+                  fontSize: 40,
+                  fontWeight: 'bold',
+                  textAlign: 'center',
+                  color: '#000000',
+                  minWidth: 150,
+                  padding: 0,
+                }}
               />
             </View>
           </View>
 
-          <View className="space-y-6">
+          <View>
             {/* From Account */}
-            <View>
+            <View className="mb-6">
               <Text className="text-sm font-medium text-systemGray mb-2">From Account</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
-                {accounts.map((acc) => (
-                  <TouchableOpacity
-                    key={acc.id}
-                    onPress={() => setFromAccountId(acc.id)}
-                    className="px-4 py-3 rounded-xl border"
-                    style={fromAccountId === acc.id ? { backgroundColor: '#FF3B30', borderColor: '#FF3B30' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
-                  >
-                    <Text style={fromAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
-                      {acc.name}
-                    </Text>
-                    <Text style={fromAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
-                      ${acc.balance.toLocaleString()}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              {accounts.length === 0 ? (
+                <View className="px-4 py-6 bg-systemGray6 rounded-xl items-center">
+                  <Text className="text-secondaryLabel text-center">No accounts available</Text>
+                  <Text className="text-xs text-systemGray text-center mt-1">Create an account first</Text>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {accounts.map((acc) => (
+                    <TouchableOpacity
+                      key={acc.id}
+                      onPress={() => setFromAccountId(acc.id)}
+                      className="px-4 py-3 rounded-xl border"
+                      style={fromAccountId === acc.id ? { backgroundColor: '#FF3B30', borderColor: '#FF3B30' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
+                    >
+                      <Text style={fromAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
+                        {acc.name}
+                      </Text>
+                      <Text style={fromAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
+                        ${acc.balance.toLocaleString()}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
 
             {/* Arrow Icon */}
-            <View className="items-center">
+            <View className="items-center mb-6">
               <Text className="text-2xl text-systemGray">↓</Text>
             </View>
 
             {/* To Account */}
-            <View>
+            <View className="mb-6">
               <Text className="text-sm font-medium text-systemGray mb-2">To Account</Text>
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
-                {accounts.map((acc) => (
-                  <TouchableOpacity
-                    key={acc.id}
-                    onPress={() => setToAccountId(acc.id)}
-                    className="px-4 py-3 rounded-xl border"
-                    style={toAccountId === acc.id ? { backgroundColor: '#34C759', borderColor: '#34C759' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
-                  >
-                    <Text style={toAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
-                      {acc.name}
-                    </Text>
-                    <Text style={toAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
-                      ${acc.balance.toLocaleString()}
-                    </Text>
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
+              {accounts.length === 0 ? (
+                <View className="px-4 py-6 bg-systemGray6 rounded-xl items-center">
+                  <Text className="text-secondaryLabel text-center">No accounts available</Text>
+                  <Text className="text-xs text-systemGray text-center mt-1">Create an account first</Text>
+                </View>
+              ) : (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+                  {accounts.map((acc) => (
+                    <TouchableOpacity
+                      key={acc.id}
+                      onPress={() => setToAccountId(acc.id)}
+                      className="px-4 py-3 rounded-xl border"
+                      style={toAccountId === acc.id ? { backgroundColor: '#34C759', borderColor: '#34C759' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
+                    >
+                      <Text style={toAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
+                        {acc.name}
+                      </Text>
+                      <Text style={toAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
+                        ${acc.balance.toLocaleString()}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </ScrollView>
+              )}
             </View>
 
             <Input
