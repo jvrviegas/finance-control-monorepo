@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { Category, categoriesApi, CategoryType } from '../../src/services/api/categories';
 import { Card } from '../../src/components';
+import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
 
 export default function CategoriesScreen() {
   const { currentWorkspace } = useWorkspace();
@@ -17,6 +18,23 @@ export default function CategoriesScreen() {
       loadCategories();
     }
   }, [currentWorkspace]);
+
+  // Real-time updates
+  useRealtimeUpdates({
+    resourceType: 'category',
+    onCreated: (category) => {
+      console.log('📡 New category created:', category.name);
+      setCategories((prev) => [...prev, category]);
+    },
+    onUpdated: (category) => {
+      console.log('📡 Category updated:', category.name);
+      setCategories((prev) => prev.map((c) => (c.id === category.id ? category : c)));
+    },
+    onDeleted: (data) => {
+      console.log('📡 Category deleted:', data.id);
+      setCategories((prev) => prev.filter((c) => c.id !== data.id));
+    },
+  });
 
   const loadCategories = async () => {
     if (!currentWorkspace) return;

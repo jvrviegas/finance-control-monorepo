@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 import { Budget } from './entities/budget.entity';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
+import { WorkspaceGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class BudgetsService {
   constructor(
     @InjectRepository(Budget)
     private readonly budgetRepository: Repository<Budget>,
+    private readonly workspaceGateway: WorkspaceGateway,
   ) {}
 
   async create(
@@ -23,7 +25,17 @@ export class BudgetsService {
       endDate: createBudgetDto.endDate ? new Date(createBudgetDto.endDate) : null,
     });
 
-    return this.budgetRepository.save(budget);
+    const savedBudget = await this.budgetRepository.save(budget);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'budget',
+      'created',
+      savedBudget,
+    );
+    
+    return savedBudget;
   }
 
   async findAll(workspaceId: string): Promise<Budget[]> {
@@ -65,11 +77,30 @@ export class BudgetsService {
     }
 
     Object.assign(budget, updateData);
-    return this.budgetRepository.save(budget);
+    const updatedBudget = await this.budgetRepository.save(budget);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'budget',
+      'updated',
+      updatedBudget,
+    );
+    
+    return updatedBudget;
   }
 
   async remove(workspaceId: string, id: string): Promise<void> {
     const budget = await this.findOne(workspaceId, id);
+    
+    // Emit WebSocket event before removing
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'budget',
+      'deleted',
+      { id: budget.id },
+    );
+    
     await this.budgetRepository.remove(budget);
   }
 }

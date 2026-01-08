@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import { bankAccountsApi, BankAccount, AccountType } from '../../src/services/api/bankAccounts';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
+import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
 
 const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   [AccountType.CHECKING]: 'Checking',
@@ -72,6 +73,23 @@ export default function AccountsScreen() {
       setLoading(false);
     }
   }, [authLoading, isAuthenticated, currentWorkspace]);
+
+  // Real-time updates
+  useRealtimeUpdates({
+    resourceType: 'bank_account',
+    onCreated: (account) => {
+      console.log('📡 New account created:', account.name);
+      setAccounts((prev) => [...prev, account]);
+    },
+    onUpdated: (account) => {
+      console.log('📡 Account updated:', account.name);
+      setAccounts((prev) => prev.map((a) => (a.id === account.id ? account : a)));
+    },
+    onDeleted: (data) => {
+      console.log('📡 Account deleted:', data.id);
+      setAccounts((prev) => prev.filter((a) => a.id !== data.id));
+    },
+  });
 
   const handleRefresh = () => {
     setRefreshing(true);

@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { Transaction, transactionsApi, TransactionType } from '../../src/services/api/transactions';
+import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
 
 export default function TransactionsScreen() {
   const { currentWorkspace } = useWorkspace();
@@ -16,6 +17,23 @@ export default function TransactionsScreen() {
       loadTransactions();
     }
   }, [currentWorkspace]);
+
+  // Real-time updates
+  useRealtimeUpdates({
+    resourceType: 'transaction',
+    onCreated: (transaction) => {
+      console.log('📡 New transaction created:', transaction.description);
+      setTransactions((prev) => [transaction, ...prev]);
+    },
+    onUpdated: (transaction) => {
+      console.log('📡 Transaction updated:', transaction.description);
+      setTransactions((prev) => prev.map((t) => (t.id === transaction.id ? transaction : t)));
+    },
+    onDeleted: (data) => {
+      console.log('📡 Transaction deleted:', data.id);
+      setTransactions((prev) => prev.filter((t) => t.id !== data.id));
+    },
+  });
 
   const loadTransactions = async () => {
     if (!currentWorkspace) return;

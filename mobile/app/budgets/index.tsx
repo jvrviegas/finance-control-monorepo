@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { Budget, budgetsApi } from '../../src/services/api/budgets';
 import { Card } from '../../src/components';
+import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
 
 export default function BudgetsScreen() {
   const { currentWorkspace } = useWorkspace();
@@ -17,6 +18,23 @@ export default function BudgetsScreen() {
       loadBudgets();
     }
   }, [currentWorkspace]);
+
+  // Real-time updates
+  useRealtimeUpdates({
+    resourceType: 'budget',
+    onCreated: (budget) => {
+      console.log('📡 New budget created:', budget.name);
+      setBudgets((prev) => [...prev, budget]);
+    },
+    onUpdated: (budget) => {
+      console.log('📡 Budget updated:', budget.name);
+      setBudgets((prev) => prev.map((b) => (b.id === budget.id ? budget : b)));
+    },
+    onDeleted: (data) => {
+      console.log('📡 Budget deleted:', data.id);
+      setBudgets((prev) => prev.filter((b) => b.id !== data.id));
+    },
+  });
 
   const loadBudgets = async () => {
     if (!currentWorkspace) return;

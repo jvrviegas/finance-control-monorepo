@@ -7,12 +7,14 @@ import { BankAccount } from '../bank-accounts/entities/bank-account.entity';
 import { Budget } from '../budgets/entities/budget.entity';
 import { AuthModule } from '../auth/auth.module';
 import { WorkspaceMembersModule } from '../workspace-members/workspace-members.module';
+import { WebsocketModule } from '../websocket/websocket.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Transaction, BankAccount, Budget]),
     AuthModule,
     WorkspaceMembersModule,
+    WebsocketModule,
   ],
   controllers: [TransactionsController],
   providers: [TransactionsService],

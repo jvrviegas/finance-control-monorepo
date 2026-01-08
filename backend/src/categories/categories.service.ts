@@ -4,12 +4,14 @@ import { Repository, IsNull } from 'typeorm';
 import { Category } from './entities/category.entity';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
+import { WorkspaceGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class CategoriesService {
   constructor(
     @InjectRepository(Category)
     private readonly categoryRepository: Repository<Category>,
+    private readonly workspaceGateway: WorkspaceGateway,
   ) {}
 
   async create(
@@ -31,7 +33,17 @@ export class CategoriesService {
       category.parent = parent;
     }
 
-    return this.categoryRepository.save(category);
+    const savedCategory = await this.categoryRepository.save(category);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'category',
+      'created',
+      savedCategory,
+    );
+    
+    return savedCategory;
   }
 
   async findAll(workspaceId: string): Promise<Category[]> {
@@ -87,11 +99,30 @@ export class CategoriesService {
     }
 
     Object.assign(category, updateCategoryDto);
-    return this.categoryRepository.save(category);
+    const updatedCategory = await this.categoryRepository.save(category);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'category',
+      'updated',
+      updatedCategory,
+    );
+    
+    return updatedCategory;
   }
 
   async remove(workspaceId: string, id: string): Promise<void> {
     const category = await this.findOne(workspaceId, id);
+    
+    // Emit WebSocket event before removing
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'category',
+      'deleted',
+      { id: category.id },
+    );
+    
     await this.categoryRepository.remove(category);
   }
 }

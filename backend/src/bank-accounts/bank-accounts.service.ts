@@ -4,12 +4,14 @@ import { Repository } from 'typeorm';
 import { BankAccount } from './entities/bank-account.entity';
 import { CreateBankAccountDto } from './dto/create-bank-account.dto';
 import { UpdateBankAccountDto } from './dto/update-bank-account.dto';
+import { WorkspaceGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class BankAccountsService {
   constructor(
     @InjectRepository(BankAccount)
     private bankAccountsRepository: Repository<BankAccount>,
+    private workspaceGateway: WorkspaceGateway,
   ) {}
 
   async create(
@@ -20,7 +22,17 @@ export class BankAccountsService {
       ...createBankAccountDto,
       workspaceId,
     });
-    return this.bankAccountsRepository.save(bankAccount);
+    const savedAccount = await this.bankAccountsRepository.save(bankAccount);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'bank_account',
+      'created',
+      savedAccount,
+    );
+    
+    return savedAccount;
   }
 
   async findAll(workspaceId: string): Promise<BankAccount[]> {
@@ -50,11 +62,30 @@ export class BankAccountsService {
     const bankAccount = await this.findOne(id, workspaceId);
 
     Object.assign(bankAccount, updateBankAccountDto);
-    return this.bankAccountsRepository.save(bankAccount);
+    const updatedAccount = await this.bankAccountsRepository.save(bankAccount);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'bank_account',
+      'updated',
+      updatedAccount,
+    );
+    
+    return updatedAccount;
   }
 
   async remove(id: string, workspaceId: string): Promise<void> {
     const bankAccount = await this.findOne(id, workspaceId);
+    
+    // Emit WebSocket event before removing
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'bank_account',
+      'deleted',
+      { id: bankAccount.id },
+    );
+    
     await this.bankAccountsRepository.remove(bankAccount);
   }
 
@@ -65,7 +96,17 @@ export class BankAccountsService {
   ): Promise<BankAccount> {
     const bankAccount = await this.findOne(id, workspaceId);
     bankAccount.balance = Number(bankAccount.balance) + amount;
-    return this.bankAccountsRepository.save(bankAccount);
+    const updatedAccount = await this.bankAccountsRepository.save(bankAccount);
+    
+    // Emit WebSocket event
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'bank_account',
+      'updated',
+      updatedAccount,
+    );
+    
+    return updatedAccount;
   }
 
   async getBalance(id: string, workspaceId: string): Promise<number> {

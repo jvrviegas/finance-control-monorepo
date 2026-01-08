@@ -11,6 +11,7 @@ import { UpdateTransactionDto } from './dto/update-transaction.dto';
 import { BankAccount } from '../bank-accounts/entities/bank-account.entity';
 import { Budget } from '../budgets/entities/budget.entity';
 import { ActivityLogService } from '../activity-log/activity-log.service';
+import { WorkspaceGateway } from '../websocket/websocket.gateway';
 
 @Injectable()
 export class TransactionsService {
@@ -23,6 +24,7 @@ export class TransactionsService {
     private readonly budgetRepository: Repository<Budget>,
     private dataSource: DataSource,
     private readonly activityLogService: ActivityLogService,
+    private readonly workspaceGateway: WorkspaceGateway,
   ) {}
 
   async create(
@@ -93,6 +95,15 @@ export class TransactionsService {
       );
 
       await queryRunner.commitTransaction();
+      
+      // Emit WebSocket event after successful commit
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'transaction',
+        'created',
+        savedTransaction,
+      );
+      
       return savedTransaction;
     } catch (err) {
       await queryRunner.rollbackTransaction();
@@ -162,6 +173,15 @@ export class TransactionsService {
       );
 
       await queryRunner.commitTransaction();
+      
+      // Emit WebSocket event after successful commit
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'transaction',
+        'updated',
+        savedTransaction,
+      );
+      
       return savedTransaction;
     } catch (err) {
       await queryRunner.rollbackTransaction();
@@ -198,6 +218,14 @@ export class TransactionsService {
       );
 
       await queryRunner.commitTransaction();
+      
+      // Emit WebSocket event after successful commit
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'transaction',
+        'deleted',
+        { id },
+      );
     } catch (err) {
       await queryRunner.rollbackTransaction();
       throw err;
