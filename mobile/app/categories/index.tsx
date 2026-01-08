@@ -80,6 +80,9 @@ export default function CategoriesScreen() {
   return (
     <SafeAreaView className="flex-1 bg-systemBackground">
       <View className="px-4 py-6 border-b border-systemGray6 flex-row items-center justify-between">
+        <TouchableOpacity onPress={() => router.replace('/(tabs)/settings')}>
+          <Text className="text-systemBlue text-lg">Back</Text>
+        </TouchableOpacity>
         <Text className="text-2xl font-bold text-label">Categories</Text>
         <TouchableOpacity 
           onPress={() => router.push('/categories/form')}
