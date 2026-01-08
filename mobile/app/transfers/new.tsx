@@ -130,12 +130,13 @@ export default function NewTransferScreen() {
                   <TouchableOpacity
                     key={acc.id}
                     onPress={() => setFromAccountId(acc.id)}
-                    className={`px-4 py-3 rounded-xl border ${fromAccountId === acc.id ? 'bg-systemRed border-systemRed' : 'bg-systemGray6 border-transparent'}`}
+                    className="px-4 py-3 rounded-xl border"
+                    style={fromAccountId === acc.id ? { backgroundColor: '#FF3B30', borderColor: '#FF3B30' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
                   >
-                    <Text className={`font-semibold ${fromAccountId === acc.id ? 'text-white' : 'text-label'}`}>
+                    <Text style={fromAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
                       {acc.name}
                     </Text>
-                    <Text className={`text-xs ${fromAccountId === acc.id ? 'text-white/80' : 'text-secondaryLabel'}`}>
+                    <Text style={fromAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
                       ${acc.balance.toLocaleString()}
                     </Text>
                   </TouchableOpacity>
@@ -156,12 +157,13 @@ export default function NewTransferScreen() {
                   <TouchableOpacity
                     key={acc.id}
                     onPress={() => setToAccountId(acc.id)}
-                    className={`px-4 py-3 rounded-xl border ${toAccountId === acc.id ? 'bg-systemGreen border-systemGreen' : 'bg-systemGray6 border-transparent'}`}
+                    className="px-4 py-3 rounded-xl border"
+                    style={toAccountId === acc.id ? { backgroundColor: '#34C759', borderColor: '#34C759' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
                   >
-                    <Text className={`font-semibold ${toAccountId === acc.id ? 'text-white' : 'text-label'}`}>
+                    <Text style={toAccountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
                       {acc.name}
                     </Text>
-                    <Text className={`text-xs ${toAccountId === acc.id ? 'text-white/80' : 'text-secondaryLabel'}`}>
+                    <Text style={toAccountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
                       ${acc.balance.toLocaleString()}
                     </Text>
                   </TouchableOpacity>

@@ -8,6 +8,7 @@ import { categoriesApi, Category } from '../../src/services/api/categories';
 import { Button, Input } from '../../src/components';
 
 const COLORS = ['#007AFF', '#34C759', '#5856D6', '#FF9500', '#FF2D55', '#AF52DE', '#FF3B30', '#5AC8FA', '#FFCC00', '#8E8E93'];
+const PERIOD_OPTIONS = [BudgetPeriod.WEEKLY, BudgetPeriod.MONTHLY, BudgetPeriod.YEARLY];
 
 export default function BudgetFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -171,13 +172,17 @@ export default function BudgetFormScreen() {
           <View>
             <Text className="text-sm font-semibold text-secondaryLabel mb-3 px-1">Period</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="flex-row bg-systemGray6 p-1 rounded-xl">
-              {[BudgetPeriod.WEEKLY, BudgetPeriod.MONTHLY, BudgetPeriod.YEARLY].map((p) => (
+              {PERIOD_OPTIONS.map((p) => (
                 <TouchableOpacity
                   key={p}
                   onPress={() => setPeriod(p)}
-                  className={`px-4 py-2 rounded-lg items-center ${period === p ? 'bg-white shadow-sm' : ''}`}
+                  className="px-4 py-2 rounded-lg items-center"
+                  style={period === p ? { backgroundColor: 'white' } : undefined}
                 >
-                  <Text className={`capitalize ${period === p ? 'text-label font-semibold' : 'text-secondaryLabel'}`}>
+                  <Text 
+                    className="capitalize"
+                    style={period === p ? { color: '#000000', fontWeight: '600' } : { color: '#8E8E93' }}
+                  >
                     {p}
                   </Text>
                 </TouchableOpacity>
@@ -190,17 +195,19 @@ export default function BudgetFormScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
               <TouchableOpacity
                 onPress={() => setCategoryId(undefined)}
-                className={`px-4 py-2 rounded-full border ${!categoryId ? 'bg-systemBlue border-systemBlue' : 'bg-transparent border-systemGray4'}`}
+                className="px-4 py-2 rounded-full border"
+                style={!categoryId ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: 'transparent', borderColor: '#C6C6C8' }}
               >
-                <Text className={!categoryId ? 'text-white font-semibold' : 'text-label'}>All Categories</Text>
+                <Text style={!categoryId ? { color: 'white', fontWeight: '600' } : { color: '#000000' }}>All Categories</Text>
               </TouchableOpacity>
               {categories.map((c) => (
                 <TouchableOpacity
                   key={c.id}
                   onPress={() => setCategoryId(c.id)}
-                  className={`px-4 py-2 rounded-full border ${categoryId === c.id ? 'bg-systemBlue border-systemBlue' : 'bg-transparent border-systemGray4'}`}
+                  className="px-4 py-2 rounded-full border"
+                  style={categoryId === c.id ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: 'transparent', borderColor: '#C6C6C8' }}
                 >
-                  <Text className={categoryId === c.id ? 'text-white font-semibold' : 'text-label'}>{c.name}</Text>
+                  <Text style={categoryId === c.id ? { color: 'white', fontWeight: '600' } : { color: '#000000' }}>{c.name}</Text>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -213,8 +220,8 @@ export default function BudgetFormScreen() {
                 <TouchableOpacity
                   key={c}
                   onPress={() => setColor(c)}
-                  className={`w-10 h-10 rounded-full m-1 items-center justify-center ${color === c ? 'border-2 border-systemGray' : ''}`}
-                  style={{ backgroundColor: c }}
+                  className="w-10 h-10 rounded-full m-1 items-center justify-center"
+                  style={color === c ? { backgroundColor: c, borderWidth: 2, borderColor: '#8E8E93' } : { backgroundColor: c }}
                 >
                   {color === c && <View className="w-3 h-3 bg-white rounded-full" />}
                 </TouchableOpacity>

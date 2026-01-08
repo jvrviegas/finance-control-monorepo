@@ -8,6 +8,8 @@ import { categoriesApi, Category } from '../../src/services/api/categories';
 import { bankAccountsApi, BankAccount } from '../../src/services/api/bankAccounts';
 import { Input, Button } from '../../src/components';
 
+const TRANSACTION_TYPE_OPTIONS = [TransactionType.EXPENSE, TransactionType.INCOME, TransactionType.TRANSFER];
+
 export default function NewTransactionScreen() {
   const router = useRouter();
   const { currentWorkspace } = useWorkspace();
@@ -113,13 +115,17 @@ export default function NewTransactionScreen() {
         <ScrollView className="flex-1 px-4 py-6">
           {/* Type Selector */}
           <View className="flex-row bg-systemGray6 p-1 rounded-xl mb-6">
-            {[TransactionType.EXPENSE, TransactionType.INCOME, TransactionType.TRANSFER].map((t) => (
+            {TRANSACTION_TYPE_OPTIONS.map((t) => (
               <TouchableOpacity
                 key={t}
                 onPress={() => setType(t)}
-                className={`flex-1 py-2 rounded-lg items-center ${type === t ? 'bg-white shadow-sm' : ''}`}
+                className="flex-1 py-2 rounded-lg items-center"
+                style={type === t ? { backgroundColor: 'white' } : undefined}
               >
-                <Text className={`capitalize ${type === t ? 'text-label font-semibold' : 'text-secondaryLabel'}`}>
+                <Text 
+                  className="capitalize"
+                  style={type === t ? { color: '#000000', fontWeight: '600' } : { color: '#8E8E93' }}
+                >
                   {t}
                 </Text>
               </TouchableOpacity>
@@ -160,12 +166,13 @@ export default function NewTransactionScreen() {
                   <TouchableOpacity
                     key={acc.id}
                     onPress={() => setAccountId(acc.id)}
-                    className={`px-4 py-3 rounded-xl border ${accountId === acc.id ? 'bg-systemBlue border-systemBlue' : 'bg-systemGray6 border-transparent'}`}
+                    className="px-4 py-3 rounded-xl border"
+                    style={accountId === acc.id ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
                   >
-                    <Text className={`font-semibold ${accountId === acc.id ? 'text-white' : 'text-label'}`}>
+                    <Text style={accountId === acc.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
                       {acc.name}
                     </Text>
-                    <Text className={`text-xs ${accountId === acc.id ? 'text-white/80' : 'text-secondaryLabel'}`}>
+                    <Text style={accountId === acc.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
                       ${acc.balance.toLocaleString()}
                     </Text>
                   </TouchableOpacity>
@@ -180,9 +187,10 @@ export default function NewTransactionScreen() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
                   <TouchableOpacity
                     onPress={() => setCategoryId(undefined)}
-                    className={`px-4 py-3 rounded-xl border ${!categoryId ? 'bg-systemBlue border-systemBlue' : 'bg-systemGray6 border-transparent'}`}
+                    className="px-4 py-3 rounded-xl border"
+                    style={!categoryId ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
                   >
-                    <Text className={!categoryId ? 'text-white font-semibold' : 'text-label'}>None</Text>
+                    <Text style={!categoryId ? { color: 'white', fontWeight: '600' } : { color: '#000000' }}>None</Text>
                   </TouchableOpacity>
                   {categories
                     .filter(c => c.type === (type as unknown as string))
@@ -190,11 +198,12 @@ export default function NewTransactionScreen() {
                     <TouchableOpacity
                       key={cat.id}
                       onPress={() => setCategoryId(cat.id)}
-                      className={`px-4 py-3 rounded-xl border ${categoryId === cat.id ? 'bg-systemBlue border-systemBlue' : 'bg-systemGray6 border-transparent'}`}
+                      className="px-4 py-3 rounded-xl border"
+                      style={categoryId === cat.id ? { backgroundColor: '#007AFF', borderColor: '#007AFF' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
                     >
                       <View className="flex-row items-center">
                         <View className="w-2 h-2 rounded-full mr-2" style={{ backgroundColor: cat.color }} />
-                        <Text className={`font-semibold ${categoryId === cat.id ? 'text-white' : 'text-label'}`}>
+                        <Text style={categoryId === cat.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
                           {cat.name}
                         </Text>
                       </View>

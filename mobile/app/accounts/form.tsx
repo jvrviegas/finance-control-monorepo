@@ -166,17 +166,14 @@ export default function AccountFormScreen() {
               return (
                 <TouchableOpacity
                   key={accountType.value}
-                  className={`flex-row items-center px-4 py-2 rounded-full ${
-                    isSelected ? '' : 'bg-white'
-                  }`}
-                  style={isSelected ? { backgroundColor: accountType.color } : {}}
+                  className="flex-row items-center px-4 py-2 rounded-full"
+                  style={isSelected ? { backgroundColor: accountType.color } : { backgroundColor: 'white' }}
                   onPress={() => setType(accountType.value)}
                 >
                   <Text className="mr-2">{accountType.icon}</Text>
                   <Text
-                    className={`text-sm font-medium ${
-                      isSelected ? 'text-white' : 'text-gray-700'
-                    }`}
+                    className="text-sm font-medium"
+                    style={isSelected ? { color: 'white' } : { color: '#374151' }}
                   >
                     {accountType.label}
                   </Text>
@@ -216,15 +213,13 @@ export default function AccountFormScreen() {
               return (
                 <TouchableOpacity
                   key={curr.code}
-                  className={`px-4 py-2 rounded-full ${
-                    isSelected ? 'bg-blue-500' : 'bg-white'
-                  }`}
+                  className="px-4 py-2 rounded-full"
+                  style={isSelected ? { backgroundColor: '#3B82F6' } : { backgroundColor: 'white' }}
                   onPress={() => setCurrency(curr.code)}
                 >
                   <Text
-                    className={`text-sm font-medium ${
-                      isSelected ? 'text-white' : 'text-gray-700'
-                    }`}
+                    className="text-sm font-medium"
+                    style={isSelected ? { color: 'white' } : { color: '#374151' }}
                   >
                     {curr.symbol} {curr.code}
                   </Text>

@@ -1,12 +1,14 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { View, Text, ScrollView, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { categoriesApi, CategoryType, Category } from '../../src/services/api/categories';
 import { Input } from '../../src/components';
+import { cn } from '../../src/lib/utils';
 
 const COLORS = ['#007AFF', '#34C759', '#5856D6', '#FF9500', '#FF2D55', '#AF52DE', '#FF3B30', '#5AC8FA', '#FFCC00', '#8E8E93'];
+const TYPE_OPTIONS = [CategoryType.EXPENSE, CategoryType.INCOME, CategoryType.TRANSFER];
 
 export default function CategoryFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -164,13 +166,17 @@ export default function CategoryFormScreen() {
           <View>
             <Text className="text-sm font-semibold text-secondaryLabel mb-3 px-1">Type</Text>
             <View className="flex-row bg-systemGray6 p-1 rounded-xl">
-              {[CategoryType.EXPENSE, CategoryType.INCOME, CategoryType.TRANSFER].map((t) => (
+              {TYPE_OPTIONS.map((t) => (
                 <TouchableOpacity
                   key={t}
                   onPress={() => setType(t)}
-                  className={`flex-1 py-2 rounded-lg items-center ${type === t ? 'bg-white shadow-sm' : ''}`}
+                  className="flex-1 py-2 rounded-lg items-center"
+                  style={type === t ? { backgroundColor: 'white' } : undefined}
                 >
-                  <Text className={`capitalize ${type === t ? 'text-label font-semibold' : 'text-secondaryLabel'}`}>
+                  <Text 
+                    className="capitalize"
+                    style={type === t ? { color: '#000000', fontWeight: '600' } : { color: '#8E8E93' }}
+                  >
                     {t}
                   </Text>
                 </TouchableOpacity>

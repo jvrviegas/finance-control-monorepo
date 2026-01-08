@@ -7,6 +7,8 @@ import { invitationsApi, WorkspaceInvitation } from '../../src/services/api/invi
 import { WorkspaceRole } from '../../src/services/api/workspaces';
 import { Input, Button, Card } from '../../src/components';
 
+const ROLE_OPTIONS = [WorkspaceRole.ADMIN, WorkspaceRole.EDITOR, WorkspaceRole.VIEWER];
+
 export default function InviteMembersScreen() {
   const router = useRouter();
   const { currentWorkspace } = useWorkspace();
@@ -113,13 +115,17 @@ export default function InviteMembersScreen() {
             <View>
               <Text className="text-sm font-medium text-systemGray mb-2">Role</Text>
               <View className="flex-row bg-systemGray6 p-1 rounded-xl">
-                {[WorkspaceRole.ADMIN, WorkspaceRole.EDITOR, WorkspaceRole.VIEWER].map((r) => (
+                {ROLE_OPTIONS.map((r) => (
                   <TouchableOpacity
                     key={r}
                     onPress={() => setRole(r)}
-                    className={`flex-1 py-2 rounded-lg items-center ${role === r ? 'bg-white shadow-sm' : ''}`}
+                    className="flex-1 py-2 rounded-lg items-center"
+                    style={role === r ? { backgroundColor: 'white' } : undefined}
                   >
-                    <Text className={`capitalize ${role === r ? 'text-label font-semibold' : 'text-secondaryLabel'}`}>
+                    <Text 
+                      className="capitalize"
+                      style={role === r ? { color: '#000000', fontWeight: '600' } : { color: '#8E8E93' }}
+                    >
                       {r}
                     </Text>
                   </TouchableOpacity>
