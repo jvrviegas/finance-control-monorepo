@@ -1,4 +1,5 @@
 import { Slot, useRouter, useSegments } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { useEffect } from 'react';
 import { AuthProvider, useAuth, WorkspaceProvider } from '../src/contexts';
 import '../global.css';
@@ -27,10 +28,12 @@ function RootLayoutNav() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <WorkspaceProvider>
-        <RootLayoutNav />
-      </WorkspaceProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <WorkspaceProvider>
+          <RootLayoutNav />
+        </WorkspaceProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }

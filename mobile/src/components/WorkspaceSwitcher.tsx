@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, FlatList, SafeAreaView } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { View, Text, TouchableOpacity, Modal, FlatList } from 'react-native';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { Workspace } from '../services/api/workspaces';
 
@@ -52,9 +53,8 @@ export const WorkspaceSwitcher: React.FC = () => {
             renderItem={({ item }) => (
               <TouchableOpacity
                 onPress={() => handleSelect(item)}
-                className={`flex-row items-center px-4 py-4 border-b border-systemGray6 ${
-                  item.id === currentWorkspace?.id ? 'bg-systemGray6' : ''
-                }`}
+                className={`flex-row items-center px-4 py-4 border-b border-systemGray6 ${item.id === currentWorkspace?.id ? 'bg-systemGray6' : ''
+                  }`}
               >
                 <View className="w-10 h-10 bg-systemBlue rounded-xl items-center justify-center mr-4">
                   <Text className="text-white font-bold text-lg">

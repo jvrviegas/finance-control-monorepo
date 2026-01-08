@@ -1,9 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, ScrollView, Alert, SafeAreaView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context'
+import { View, Text, ScrollView, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { categoriesApi, CategoryType, Category } from '../../src/services/api/categories';
-import { Button, Input } from '../../src/components';
+import { Input } from '../../src/components';
 
 const COLORS = ['#007AFF', '#34C759', '#5856D6', '#FF9500', '#FF2D55', '#AF52DE', '#FF3B30', '#5AC8FA', '#FFCC00', '#8E8E93'];
 
@@ -11,7 +12,7 @@ export default function CategoryFormScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { currentWorkspace } = useWorkspace();
   const router = useRouter();
-  
+
   const [name, setName] = useState('');
   const [type, setType] = useState<CategoryType>(CategoryType.EXPENSE);
   const [color, setColor] = useState(COLORS[0]);
@@ -95,8 +96,8 @@ export default function CategoryFormScreen() {
       'Are you sure you want to delete this category? This will also delete all subcategories.',
       [
         { text: 'Cancel', style: 'cancel' },
-        { 
-          text: 'Delete', 
+        {
+          text: 'Delete',
           style: 'destructive',
           onPress: async () => {
             if (!currentWorkspace || !id) return;
@@ -141,7 +142,7 @@ export default function CategoryFormScreen() {
 
       <ScrollView className="flex-1 px-4 py-6">
         <View className="items-center mb-8">
-          <View 
+          <View
             className="w-20 h-20 rounded-full items-center justify-center mb-4"
             style={{ backgroundColor: color }}
           >
@@ -218,7 +219,7 @@ export default function CategoryFormScreen() {
           </View>
 
           {id && (
-            <TouchableOpacity 
+            <TouchableOpacity
               onPress={handleDelete}
               className="mt-8 py-4 items-center"
             >
@@ -226,7 +227,7 @@ export default function CategoryFormScreen() {
             </TouchableOpacity>
           )}
         </View>
-        
+
         <View className="h-20" />
       </ScrollView>
     </SafeAreaView>
