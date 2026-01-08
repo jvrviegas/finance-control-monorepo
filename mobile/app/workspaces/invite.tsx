@@ -88,7 +88,7 @@ export default function InviteMembersScreen() {
   return (
     <SafeAreaView className="flex-1 bg-systemBackground">
       <View className="px-4 py-4 border-b border-systemGray6 flex-row items-center justify-between">
-        <TouchableOpacity onPress={() => router.back()}>
+        <TouchableOpacity onPress={() => router.push('/workspaces/members')}>
           <Text className="text-systemBlue text-lg">Back</Text>
         </TouchableOpacity>
         <Text className="text-lg font-bold text-label">Invite Members</Text>
