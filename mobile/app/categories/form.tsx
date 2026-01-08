@@ -69,26 +69,29 @@ export default function CategoryFormScreen() {
       return;
     }
 
-    try {
-      setSubmitting(true);
-      const data = {
-        name,
-        type,
-        color,
-        parentId: parentId || undefined,
-      };
+    const data = {
+      name,
+      type,
+      color,
+      parentId: parentId || undefined,
+    };
 
+    // Navigate back immediately for optimistic feel
+    // Real-time updates will show the new/updated category
+    router.back();
+
+    // Submit in background
+    try {
       if (id) {
         await categoriesApi.update(currentWorkspace.id, id, data);
       } else {
         await categoriesApi.create(currentWorkspace.id, data);
       }
-      router.back();
+      // Success! Real-time update will show the category
     } catch (error) {
       console.error('Error saving category:', error);
       Alert.alert('Error', 'Failed to save category');
-    } finally {
-      setSubmitting(false);
+      // Real-time rollback will happen automatically
     }
   };
 
@@ -103,14 +106,18 @@ export default function CategoryFormScreen() {
           style: 'destructive',
           onPress: async () => {
             if (!currentWorkspace || !id) return;
+            
+            // Navigate back immediately for optimistic feel
+            router.back();
+            
+            // Delete in background
             try {
-              setSubmitting(true);
               await categoriesApi.delete(currentWorkspace.id, id);
-              router.back();
+              // Success! Real-time update will remove the category
             } catch (error) {
               console.error('Error deleting category:', error);
               Alert.alert('Error', 'Failed to delete category');
-              setSubmitting(false);
+              // Real-time rollback will restore the category
             }
           }
         },

@@ -76,29 +76,32 @@ export default function BudgetFormScreen() {
       return;
     }
 
-    try {
-      setSubmitting(true);
-      const data = {
-        name,
-        amount: parseFloat(amount),
-        period,
-        startDate,
-        categoryId: categoryId || undefined,
-        color,
-        active: true,
-      };
+    const data = {
+      name,
+      amount: parseFloat(amount),
+      period,
+      startDate,
+      categoryId: categoryId || undefined,
+      color,
+      active: true,
+    };
 
+    // Navigate back immediately for optimistic feel
+    // Real-time updates will show the new/updated budget
+    router.back();
+
+    // Submit in background
+    try {
       if (id) {
         await budgetsApi.update(currentWorkspace.id, id, data);
       } else {
         await budgetsApi.create(currentWorkspace.id, data);
       }
-      router.back();
+      // Success! Real-time update will show the budget
     } catch (error) {
       console.error('Error saving budget:', error);
       Alert.alert('Error', 'Failed to save budget');
-    } finally {
-      setSubmitting(false);
+      // Real-time rollback will happen automatically
     }
   };
 
@@ -113,14 +116,18 @@ export default function BudgetFormScreen() {
           style: 'destructive',
           onPress: async () => {
             if (!currentWorkspace || !id) return;
+            
+            // Navigate back immediately for optimistic feel
+            router.back();
+            
+            // Delete in background
             try {
-              setSubmitting(true);
               await budgetsApi.delete(currentWorkspace.id, id);
-              router.back();
+              // Success! Real-time update will remove the budget
             } catch (error) {
               console.error('Error deleting budget:', error);
               Alert.alert('Error', 'Failed to delete budget');
-              setSubmitting(false);
+              // Real-time rollback will restore the budget
             }
           }
         },

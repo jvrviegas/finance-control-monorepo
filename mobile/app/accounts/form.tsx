@@ -15,6 +15,7 @@ import {
   CreateBankAccountDto,
   BankAccount,
 } from '../../src/services/api/bankAccounts';
+import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 
 const ACCOUNT_TYPES = [
   { value: AccountType.CHECKING, label: 'Checking', color: '#007AFF', icon: '🏦' },
@@ -36,10 +37,10 @@ const CURRENCY_OPTIONS = [
 export default function AccountFormScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id?: string }>();
+  const { currentWorkspace } = useWorkspace();
   const isEditing = !!id;
 
-  // TODO: Get workspace ID from context/state
-  const workspaceId = 'temp-workspace-id';
+  const workspaceId = currentWorkspace?.id;
 
   const [loading, setLoading] = useState(isEditing);
   const [submitting, setSubmitting] = useState(false);
@@ -62,6 +63,12 @@ export default function AccountFormScreen() {
   }, [id]);
 
   const loadAccount = async () => {
+    if (!workspaceId) {
+      Alert.alert('Error', 'No workspace selected');
+      router.back();
+      return;
+    }
+
     try {
       const account = await bankAccountsApi.getOne(workspaceId, id!);
       setName(account.name);
@@ -87,39 +94,44 @@ export default function AccountFormScreen() {
       return;
     }
 
+    if (!workspaceId) {
+      Alert.alert('Error', 'No workspace selected');
+      return;
+    }
+
     const numBalance = parseFloat(balance);
     if (isNaN(numBalance)) {
       Alert.alert('Validation Error', 'Please enter a valid balance');
       return;
     }
 
-    setSubmitting(true);
+    const data: CreateBankAccountDto = {
+      name: name.trim(),
+      type,
+      balance: numBalance,
+      currency,
+      bankName: bankName.trim() || undefined,
+      accountNumber: accountNumber.trim() || undefined,
+      notes: notes.trim() || undefined,
+      active,
+    };
 
+    // Navigate back immediately for optimistic feel
+    // Real-time updates will show the new/updated account
+    router.back();
+
+    // Submit in background
     try {
-      const data: CreateBankAccountDto = {
-        name: name.trim(),
-        type,
-        balance: numBalance,
-        currency,
-        bankName: bankName.trim() || undefined,
-        accountNumber: accountNumber.trim() || undefined,
-        notes: notes.trim() || undefined,
-        active,
-      };
-
       if (isEditing && id) {
         await bankAccountsApi.update(workspaceId, id, data);
-        Alert.alert('Success', 'Account updated successfully');
       } else {
         await bankAccountsApi.create(workspaceId, data);
-        Alert.alert('Success', 'Account created successfully');
       }
-
-      router.back();
+      // Success! Real-time update will show the item
     } catch (err: any) {
+      // Show error alert
       Alert.alert('Error', err.message || `Failed to ${isEditing ? 'update' : 'create'} account`);
-    } finally {
-      setSubmitting(false);
+      // Real-time rollback will happen automatically from the WebSocket
     }
   };
 

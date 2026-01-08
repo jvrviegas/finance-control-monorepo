@@ -71,22 +71,27 @@ export default function NewTransactionScreen() {
       return;
     }
 
+    const transactionData = {
+      amount: parseFloat(amount),
+      description,
+      type,
+      date: new Date().toISOString(),
+      accountId,
+      categoryId: categoryId || undefined,
+    };
+
+    // Navigate back immediately for optimistic feel
+    // Real-time updates will show the new transaction
+    router.back();
+
+    // Submit in background
     try {
-      setSubmitting(true);
-      await transactionsApi.create(currentWorkspace.id, {
-        amount: parseFloat(amount),
-        description,
-        type,
-        date: new Date().toISOString(),
-        accountId,
-        categoryId: categoryId || undefined,
-      });
-      router.back();
+      await transactionsApi.create(currentWorkspace.id, transactionData);
+      // Success! Real-time update will show the transaction
     } catch (error) {
       console.error('Error creating transaction:', error);
       Alert.alert('Error', 'Failed to create transaction');
-    } finally {
-      setSubmitting(false);
+      // Real-time rollback will happen automatically
     }
   };
 
