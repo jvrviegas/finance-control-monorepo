@@ -1,4 +1,7 @@
 import api from './index';
+import { BankAccount } from './bankAccounts';
+import { Budget } from './budgets';
+import { Transaction } from './transactions';
 
 export enum WorkspaceRole {
   OWNER = 'owner',
@@ -14,6 +17,16 @@ export interface Workspace {
   ownerId: string;
 }
 
+export interface DashboardStats {
+  totalBalance: number;
+  totalIncome: number;
+  totalExpenses: number;
+  accounts: BankAccount[];
+  budgets: Budget[];
+  recentTransactions: Transaction[];
+  spendingBycategory: { category: string; amount: number; color: string }[];
+}
+
 export const workspacesApi = {
   findAll: async () => {
     const response = await api.get<Workspace[]>('/workspaces');
@@ -22,6 +35,11 @@ export const workspacesApi = {
 
   findOne: async (id: string) => {
     const response = await api.get<Workspace>(`/workspaces/${id}`);
+    return response.data;
+  },
+
+  getDashboard: async (id: string): Promise<DashboardStats> => {
+    const response = await api.get<DashboardStats>(`/workspaces/${id}/dashboard`);
     return response.data;
   },
 

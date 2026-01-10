@@ -27,10 +27,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="index"
         options={{
-          title: 'Accounts',
+          title: 'Home',
           tabBarIcon: ({ color }) => (
             <View className="items-center justify-center">
-              <Text style={{ color, fontSize: 24 }}>$</Text>
+              <Text style={{ color, fontSize: 24 }}>🏠</Text>
             </View>
           ),
         }}
