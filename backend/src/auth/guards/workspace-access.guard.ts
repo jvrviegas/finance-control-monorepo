@@ -24,7 +24,7 @@ export class WorkspaceAccessGuard implements CanActivate {
     private reflector: Reflector,
     @InjectRepository(WorkspaceMember)
     private workspaceMembersRepository: Repository<WorkspaceMember>,
-  ) { }
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredRoles = this.reflector.getAllAndOverride<WorkspaceRole[]>(
@@ -41,10 +41,10 @@ export class WorkspaceAccessGuard implements CanActivate {
 
     // Extract workspace ID from route params or body
     // Note: Prioritize workspaceId over id to avoid conflicts with resource IDs in nested routes
-    const workspaceId =
-      request.params.workspaceId ||
-      request.params.id ||
-      request.body.workspaceId;
+    const params = request.params as { workspaceId?: string; id?: string };
+    const body = request.body as { workspaceId?: string };
+
+    const workspaceId = params.workspaceId || params.id || body?.workspaceId;
 
     if (!workspaceId) {
       throw new ForbiddenException('Workspace ID not found in request');
