@@ -93,7 +93,7 @@ export default function DashboardScreen() {
     <View className="flex-1 bg-gray-50">
       <View className="px-4 py-4 border-b border-gray-200 bg-white flex-row items-center justify-between">
         <Text className="text-2xl font-bold text-label">Dashboard</Text>
-        <TouchableOpacity 
+        <TouchableOpacity
           onPress={() => router.push('/accounts/form')}
           className="bg-systemBlue px-4 py-2 rounded-full"
         >
@@ -112,7 +112,7 @@ export default function DashboardScreen() {
           <View className="bg-blue-500 rounded-3xl p-6 shadow-lg">
             <Text className="text-white text-sm font-medium opacity-90 mb-1">Total Balance</Text>
             <Text className="text-white text-4xl font-bold mb-6">{formatCurrency(stats.totalBalance)}</Text>
-            
+
             <View className="flex-row">
               <View className="flex-1">
                 <Text className="text-white text-xs opacity-75 mb-1">Income (This Month)</Text>
@@ -130,12 +130,12 @@ export default function DashboardScreen() {
         <View className="mb-6">
           <View className="flex-row items-center justify-between px-4 mb-3">
             <Text className="text-lg font-bold text-gray-900">Accounts</Text>
-            <TouchableOpacity onPress={() => router.push('/(tabs)/settings')}> 
+            <TouchableOpacity onPress={() => router.push('/(tabs)/settings')}>
               {/* TODO: Add a dedicated accounts list screen if needed, currently reusing Settings flow or maybe just list all here */}
               <Text className="text-blue-500 text-sm">See All</Text>
             </TouchableOpacity>
           </View>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 2, gap: 12 }}>
             {stats.accounts.map((account) => (
               <TouchableOpacity
                 key={account.id}
