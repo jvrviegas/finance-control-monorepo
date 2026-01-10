@@ -39,6 +39,7 @@ export default function AccountDetailScreen() {
 
   const loadAccount = async () => {
     if (!currentWorkspace) return;
+    console.log({ currentWorkspace })
     try {
       setError(null);
       const data = await bankAccountsApi.getOne(currentWorkspace.id, id);
@@ -125,8 +126,17 @@ export default function AccountDetailScreen() {
   const accountColor = account.color || ACCOUNT_TYPE_COLORS[account.type];
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
-      {/* Header Card */}
+    <View className="flex-1 bg-gray-50">
+      <View className="px-4 py-6 border-b border-gray-200 bg-white flex-row items-center justify-between">
+        <TouchableOpacity onPress={() => router.back()}>
+          <Text className="text-systemBlue text-lg">Back</Text>
+        </TouchableOpacity>
+        <Text className="text-xl font-bold text-label">Account Details</Text>
+        <View style={{ width: 40 }} />
+      </View>
+
+      <ScrollView className="flex-1">
+        {/* Header Card */}
       <View
         className="m-4 p-6 rounded-3xl"
         style={{ backgroundColor: accountColor }}
@@ -157,14 +167,14 @@ export default function AccountDetailScreen() {
       {/* Account Details */}
       <View className="bg-white mx-4 rounded-2xl p-4 mb-4">
         <Text className="text-lg font-bold text-gray-900 mb-4">Account Details</Text>
-        
+
         {account.bankName && (
           <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
             <Text className="text-gray-600">Bank Name</Text>
             <Text className="text-gray-900 font-medium">{account.bankName}</Text>
           </View>
         )}
-        
+
         {account.accountNumber && (
           <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
             <Text className="text-gray-600">Account Number</Text>
@@ -173,14 +183,14 @@ export default function AccountDetailScreen() {
             </Text>
           </View>
         )}
-        
+
         {account.currency && (
           <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
             <Text className="text-gray-600">Currency</Text>
             <Text className="text-gray-900 font-medium">{account.currency}</Text>
           </View>
         )}
-        
+
         <View className="flex-row justify-between items-center py-3 border-b border-gray-100">
           <Text className="text-gray-600">Status</Text>
           <View className={`px-3 py-1 rounded-full ${account.active ? 'bg-green-100' : 'bg-gray-100'}`}>
@@ -189,7 +199,7 @@ export default function AccountDetailScreen() {
             </Text>
           </View>
         </View>
-        
+
         <View className="flex-row justify-between items-center py-3">
           <Text className="text-gray-600">Created</Text>
           <Text className="text-gray-900 font-medium">{formatDate(account.createdAt)}</Text>
@@ -230,5 +240,6 @@ export default function AccountDetailScreen() {
         </View>
       </View>
     </ScrollView>
+  </View>
   );
 }
