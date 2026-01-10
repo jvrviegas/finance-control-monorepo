@@ -224,6 +224,16 @@ export default function AccountsScreen() {
 
   return (
     <View className="flex-1 bg-gray-50">
+      <View className="px-4 py-4 border-b border-gray-200 bg-white flex-row items-center justify-between">
+        <Text className="text-2xl font-bold text-label">Accounts</Text>
+        <TouchableOpacity 
+          onPress={() => router.push('/accounts/form')}
+          className="bg-systemBlue px-4 py-2 rounded-full"
+        >
+          <Text className="text-white font-semibold">+ Add</Text>
+        </TouchableOpacity>
+      </View>
+
       <FlatList
         data={accounts}
         renderItem={renderAccountCard}
@@ -235,21 +245,6 @@ export default function AccountsScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#007AFF" />
         }
       />
-      {accounts.length > 0 && (
-        <TouchableOpacity
-          className="absolute bottom-6 right-6 bg-blue-500 w-14 h-14 rounded-full items-center justify-center shadow-lg"
-          style={{
-            shadowColor: '#007AFF',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
-            elevation: 5,
-          }}
-          onPress={() => router.push('/accounts/form')}
-        >
-          <Text className="text-white text-3xl font-light">+</Text>
-        </TouchableOpacity>
-      )}
     </View>
   );
 }
