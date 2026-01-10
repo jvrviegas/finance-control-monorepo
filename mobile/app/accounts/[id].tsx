@@ -9,6 +9,7 @@ import {
 import { useEffect, useState } from 'react';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { bankAccountsApi, BankAccount, AccountType } from '../../src/services/api/bankAccounts';
+import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 
 const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
   [AccountType.CHECKING]: 'Checking',
@@ -31,17 +32,16 @@ const ACCOUNT_TYPE_COLORS: Record<AccountType, string> = {
 export default function AccountDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { currentWorkspace } = useWorkspace();
   const [account, setAccount] = useState<BankAccount | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // TODO: Get workspace ID from context/state
-  const workspaceId = 'temp-workspace-id';
-
   const loadAccount = async () => {
+    if (!currentWorkspace) return;
     try {
       setError(null);
-      const data = await bankAccountsApi.getOne(workspaceId, id);
+      const data = await bankAccountsApi.getOne(currentWorkspace.id, id);
       setAccount(data);
     } catch (err: any) {
       setError(err.message || 'Failed to load account');
@@ -52,10 +52,10 @@ export default function AccountDetailScreen() {
   };
 
   useEffect(() => {
-    if (id) {
+    if (id && currentWorkspace) {
       loadAccount();
     }
-  }, [id]);
+  }, [id, currentWorkspace]);
 
   const handleDelete = () => {
     Alert.alert(
@@ -67,8 +67,9 @@ export default function AccountDetailScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+            if (!currentWorkspace) return;
             try {
-              await bankAccountsApi.delete(workspaceId, id);
+              await bankAccountsApi.delete(currentWorkspace.id, id);
               router.back();
             } catch (err: any) {
               Alert.alert('Error', err.message || 'Failed to delete account');
