@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { Budget, budgetsApi } from '../../src/services/api/budgets';
@@ -100,7 +99,7 @@ export default function BudgetsScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-systemBackground">
+    <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-6 border-b border-systemGray6 flex-row items-center justify-between">
         <TouchableOpacity onPress={() => router.replace('/(tabs)/settings')}>
           <Text className="text-systemBlue text-lg">Back</Text>
@@ -133,6 +132,6 @@ export default function BudgetsScreen() {
           refreshing={loading}
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

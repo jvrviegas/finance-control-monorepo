@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { activityLogApi, ActivityLog } from '../../src/services/api/activityLog';
 
@@ -92,7 +91,7 @@ export default function ActivityScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-systemBackground">
+    <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-4 border-b border-systemGray6">
         <Text className="text-2xl font-bold text-label">Activity Feed</Text>
       </View>
@@ -119,6 +118,6 @@ export default function ActivityScreen() {
           }
         />
       )}
-    </SafeAreaView>
+    </View>
   );
 }

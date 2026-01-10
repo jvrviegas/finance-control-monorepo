@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, Alert, KeyboardAvoidingView, Platform, ActivityIndicator, TextInput } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { transactionsApi, TransactionType } from '../../src/services/api/transactions';
@@ -89,7 +88,7 @@ export default function NewTransferScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-systemBackground">
+    <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-4 border-b border-systemGray6 flex-row items-center justify-between">
         <TouchableOpacity onPress={() => router.replace('/(tabs)/settings')}>
           <Text className="text-systemBlue text-lg">Cancel</Text>
@@ -209,6 +208,6 @@ export default function NewTransferScreen() {
           />
         </View>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }

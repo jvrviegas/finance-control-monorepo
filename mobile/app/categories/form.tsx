@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context'
 import { View, Text, ScrollView, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
@@ -134,7 +133,7 @@ export default function CategoryFormScreen() {
   }
 
   return (
-    <SafeAreaView className="flex-1 bg-systemBackground">
+    <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-6 border-b border-systemGray6 flex-row items-center justify-between">
         <TouchableOpacity onPress={() => router.back()}>
           <Text className="text-systemBlue text-lg">Cancel</Text>
@@ -243,6 +242,6 @@ export default function CategoryFormScreen() {
 
         <View className="h-20" />
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }

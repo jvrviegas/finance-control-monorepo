@@ -1,5 +1,4 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button, WorkspaceSwitcher } from '../../src/components';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useRouter } from 'expo-router';
@@ -27,7 +26,7 @@ export default function SettingsScreen() {
   );
 
   return (
-    <SafeAreaView className="flex-1 bg-systemBackground">
+    <View className="flex-1 bg-systemBackground">
       <ScrollView className="flex-1">
         <View className="px-4 py-6">
           <Text className="text-3xl font-bold text-label mb-6">Settings</Text>
@@ -66,6 +65,6 @@ export default function SettingsScreen() {
           </View>
         </View>
       </ScrollView>
-    </SafeAreaView>
+    </View>
   );
 }
