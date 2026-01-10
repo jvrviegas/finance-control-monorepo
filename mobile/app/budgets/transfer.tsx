@@ -94,8 +94,8 @@ export default function BudgetTransferScreen() {
       </View>
 
       <ScrollView className="flex-1 px-4 py-6">
-        <View className="space-y-6">
-          <View className="items-center mb-8">
+        <View className="gap-y-6">
+          <View className="items-center mb-4">
             <Text className="text-secondaryLabel mb-2">Amount to Transfer</Text>
             <View className="flex-row items-center">
               <Text className="text-4xl font-bold text-label mr-2">$</Text>
@@ -120,48 +120,68 @@ export default function BudgetTransferScreen() {
 
           <View>
             <Text className="text-sm font-semibold text-secondaryLabel mb-3 px-1">From Budget</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
-              {budgets.map((b) => (
-                <TouchableOpacity
-                  key={b.id}
-                  onPress={() => setFromBudgetId(b.id)}
-                  className="px-4 py-3 rounded-xl border"
-                  style={fromBudgetId === b.id ? { backgroundColor: '#FF3B30', borderColor: '#FF3B30' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
-                >
-                  <Text style={fromBudgetId === b.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
-                    {b.name}
-                  </Text>
-                  <Text style={fromBudgetId === b.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
-                    ${(b.amount - b.spent).toLocaleString()} left
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+            {budgets.length === 0 ? (
+              <View className="px-4 py-6 bg-systemGray6 rounded-xl items-center">
+                <Text className="text-secondaryLabel">No budgets found</Text>
+              </View>
+            ) : (
+              <ScrollView 
+                horizontal 
+                showsHorizontalScrollIndicator={false} 
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {budgets.map((b) => (
+                  <TouchableOpacity
+                    key={b.id}
+                    onPress={() => setFromBudgetId(b.id)}
+                    className="px-4 py-3 rounded-xl border"
+                    style={fromBudgetId === b.id ? { backgroundColor: '#FF3B30', borderColor: '#FF3B30' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
+                  >
+                    <Text style={fromBudgetId === b.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
+                      {b.name}
+                    </Text>
+                    <Text style={fromBudgetId === b.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
+                      ${(Number(b.amount) - Number(b.spent)).toLocaleString()} left
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
           </View>
 
-          <View className="items-center py-2">
+          <View className="items-center">
             <Text className="text-2xl text-systemGray">↓</Text>
           </View>
 
           <View>
             <Text className="text-sm font-semibold text-secondaryLabel mb-3 px-1">To Budget</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="space-x-2">
-              {budgets.map((b) => (
-                <TouchableOpacity
-                  key={b.id}
-                  onPress={() => setToBudgetId(b.id)}
-                  className="px-4 py-3 rounded-xl border"
-                  style={toBudgetId === b.id ? { backgroundColor: '#34C759', borderColor: '#34C759' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
-                >
-                  <Text style={toBudgetId === b.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
-                    {b.name}
-                  </Text>
-                  <Text style={toBudgetId === b.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
-                    ${(b.amount - b.spent).toLocaleString()} left
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </ScrollView>
+            {budgets.length === 0 ? (
+              <View className="px-4 py-6 bg-systemGray6 rounded-xl items-center">
+                <Text className="text-secondaryLabel">No budgets found</Text>
+              </View>
+            ) : (
+              <ScrollView 
+                horizontal 
+                showsHorizontalScrollIndicator={false} 
+                contentContainerStyle={{ gap: 8 }}
+              >
+                {budgets.map((b) => (
+                  <TouchableOpacity
+                    key={b.id}
+                    onPress={() => setToBudgetId(b.id)}
+                    className="px-4 py-3 rounded-xl border"
+                    style={toBudgetId === b.id ? { backgroundColor: '#34C759', borderColor: '#34C759' } : { backgroundColor: '#F2F2F7', borderColor: 'transparent' }}
+                  >
+                    <Text style={toBudgetId === b.id ? { color: 'white', fontWeight: '600' } : { color: '#000000', fontWeight: '600' }}>
+                      {b.name}
+                    </Text>
+                    <Text style={toBudgetId === b.id ? { color: 'rgba(255,255,255,0.8)', fontSize: 12 } : { color: '#8E8E93', fontSize: 12 }}>
+                      ${(Number(b.amount) - Number(b.spent)).toLocaleString()} left
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </ScrollView>
+            )}
           </View>
 
           <View className="mt-8">
