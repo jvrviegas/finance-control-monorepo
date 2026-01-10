@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Modal, FlatList } from 'react-native';
+import { View, Text, TouchableOpacity, Modal, FlatList, StatusBar } from 'react-native';
 import { useWorkspace } from '../contexts/WorkspaceContext';
 import { Workspace } from '../services/api/workspaces';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 export const WorkspaceSwitcher: React.FC = () => {
   const { currentWorkspace, workspaces, selectWorkspace } = useWorkspace();
@@ -38,7 +39,8 @@ export const WorkspaceSwitcher: React.FC = () => {
         visible={modalVisible}
         onRequestClose={() => setModalVisible(false)}
       >
-        <View className="flex-1 bg-systemBackground">
+        <SafeAreaView style={{ flex: 1, backgroundColor: 'white' }} edges={['top', 'bottom']}>
+          <StatusBar barStyle="dark-content" />
           <View className="px-4 py-6 border-b border-systemGray6 flex-row items-center justify-between">
             <Text className="text-2xl font-bold text-label">My Workspaces</Text>
             <TouchableOpacity onPress={() => setModalVisible(false)}>
@@ -75,7 +77,7 @@ export const WorkspaceSwitcher: React.FC = () => {
               </View>
             }
           />
-        </View>
+        </SafeAreaView>
       </Modal>
     </View>
   );
