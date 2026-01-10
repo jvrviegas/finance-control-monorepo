@@ -13,9 +13,9 @@ import { TransactionsModule } from '../transactions/transactions.module';
   imports: [
     TypeOrmModule.forFeature([Workspace, WorkspaceMember]),
     forwardRef(() => AuthModule),
-    BankAccountsModule,
-    BudgetsModule,
-    TransactionsModule,
+    forwardRef(() => BankAccountsModule),
+    forwardRef(() => BudgetsModule),
+    forwardRef(() => TransactionsModule),
   ],
   controllers: [WorkspacesController],
   providers: [WorkspacesService],

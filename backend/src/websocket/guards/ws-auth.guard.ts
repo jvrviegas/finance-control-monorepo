@@ -1,11 +1,14 @@
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import { Injectable, CanActivate, ExecutionContext, Inject, forwardRef } from '@nestjs/common';
 import { WsException } from '@nestjs/websockets';
 import { getSupabase } from '../../auth/supabase.config';
 import { AuthService } from '../../auth/auth.service';
 
 @Injectable()
 export class WsAuthGuard implements CanActivate {
-  constructor(private authService: AuthService) {}
+  constructor(
+    @Inject(forwardRef(() => AuthService))
+    private authService: AuthService,
+  ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     try {

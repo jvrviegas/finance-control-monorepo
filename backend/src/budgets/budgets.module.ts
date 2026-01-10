@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, forwardRef } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { BudgetsService } from './budgets.service';
 import { BudgetsController } from './budgets.controller';
@@ -10,9 +10,9 @@ import { WebsocketModule } from '../websocket/websocket.module';
 @Module({
   imports: [
     TypeOrmModule.forFeature([Budget]),
-    AuthModule,
+    forwardRef(() => AuthModule),
     WorkspaceMembersModule,
-    WebsocketModule,
+    forwardRef(() => WebsocketModule),
   ],
   controllers: [BudgetsController],
   providers: [BudgetsService],
