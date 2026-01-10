@@ -16,6 +16,7 @@ import {
   BankAccount,
 } from '../../src/services/api/bankAccounts';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 const ACCOUNT_TYPES = [
   { value: AccountType.CHECKING, label: 'Checking', color: '#007AFF', icon: '🏦' },
@@ -147,192 +148,192 @@ export default function AccountFormScreen() {
   const selectedTypeConfig = ACCOUNT_TYPES.find((t) => t.value === type);
 
   return (
-    <ScrollView className="flex-1 bg-gray-50">
-      <View className="p-4">
-        {/* Header */}
-        <Text className="text-3xl font-bold text-gray-900 mb-2">
-          {isEditing ? 'Edit Account' : 'Add Account'}
-        </Text>
-        <Text className="text-gray-500 mb-6">
-          {isEditing ? 'Update your account details' : 'Create a new bank account'}
-        </Text>
-
-        {/* Account Name */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">Account Name *</Text>
-          <TextInput
-            className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
-            placeholder="e.g., Main Checking"
-            value={name}
-            onChangeText={setName}
-            autoCapitalize="words"
-          />
-        </View>
-
-        {/* Account Type */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">Account Type *</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {ACCOUNT_TYPES.map((accountType) => {
-              const isSelected = type === accountType.value;
-              return (
-                <TouchableOpacity
-                  key={accountType.value}
-                  className="flex-row items-center px-4 py-2 rounded-full"
-                  style={isSelected ? { backgroundColor: accountType.color } : { backgroundColor: 'white' }}
-                  onPress={() => setType(accountType.value)}
-                >
-                  <Text className="mr-2">{accountType.icon}</Text>
-                  <Text
-                    className="text-sm font-medium"
-                    style={isSelected ? { color: 'white' } : { color: '#374151' }}
-                  >
-                    {accountType.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Initial Balance */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">
-            {isEditing ? 'Current Balance *' : 'Initial Balance *'}
+    <SafeAreaView style={{ flex: 1 }}>
+      <ScrollView className="flex-1 bg-gray-50">
+        <View className="p-4">
+          {/* Header */}
+          <Text className="text-3xl font-bold text-gray-900 mb-2">
+            {isEditing ? 'Edit Account' : 'Add Account'}
           </Text>
-          <View className="flex-row items-center">
-            <View className="bg-white rounded-xl flex-1 flex-row items-center px-4 py-3">
-              <Text className="text-gray-500 mr-2">
-                {CURRENCY_OPTIONS.find((c) => c.code === currency)?.symbol}
-              </Text>
-              <TextInput
-                className="flex-1 text-base text-gray-900"
-                placeholder="0.00"
-                value={balance}
-                onChangeText={setBalance}
-                keyboardType="decimal-pad"
-              />
-            </View>
-          </View>
-        </View>
-
-        {/* Currency */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">Currency</Text>
-          <View className="flex-row flex-wrap gap-2">
-            {CURRENCY_OPTIONS.map((curr) => {
-              const isSelected = currency === curr.code;
-              return (
-                <TouchableOpacity
-                  key={curr.code}
-                  className="px-4 py-2 rounded-full"
-                  style={isSelected ? { backgroundColor: '#3B82F6' } : { backgroundColor: 'white' }}
-                  onPress={() => setCurrency(curr.code)}
-                >
-                  <Text
-                    className="text-sm font-medium"
-                    style={isSelected ? { color: 'white' } : { color: '#374151' }}
-                  >
-                    {curr.symbol} {curr.code}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        </View>
-
-        {/* Bank Name (Optional) */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">Bank Name (Optional)</Text>
-          <TextInput
-            className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
-            placeholder="e.g., Chase, Bank of America"
-            value={bankName}
-            onChangeText={setBankName}
-            autoCapitalize="words"
-          />
-        </View>
-
-        {/* Account Number (Optional) */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">
-            Account Number (Optional)
+          <Text className="text-gray-500 mb-6">
+            {isEditing ? 'Update your account details' : 'Create a new bank account'}
           </Text>
-          <TextInput
-            className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
-            placeholder="Last 4 digits for security"
-            value={accountNumber}
-            onChangeText={setAccountNumber}
-            keyboardType="number-pad"
-            secureTextEntry
-            maxLength={16}
-          />
-        </View>
 
-        {/* Notes (Optional) */}
-        <View className="mb-4">
-          <Text className="text-sm font-medium text-gray-700 mb-2">Notes (Optional)</Text>
-          <TextInput
-            className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
-            placeholder="Add any notes about this account..."
-            value={notes}
-            onChangeText={setNotes}
-            multiline
-            numberOfLines={4}
-            textAlignVertical="top"
-          />
-        </View>
-
-        {/* Active Status */}
-        <TouchableOpacity
-          className="flex-row items-center justify-between bg-white rounded-xl px-4 py-4 mb-6"
-          onPress={() => setActive(!active)}
-        >
-          <View>
-            <Text className="text-base font-medium text-gray-900">Active Account</Text>
-            <Text className="text-sm text-gray-500 mt-1">
-              {active ? 'Account is active' : 'Account is inactive'}
-            </Text>
-          </View>
-          <View
-            className={`w-12 h-7 rounded-full justify-center ${
-              active ? 'bg-blue-500' : 'bg-gray-300'
-            }`}
-          >
-            <View
-              className={`w-5 h-5 bg-white rounded-full ${
-                active ? 'ml-auto mr-1' : 'ml-1'
-              }`}
+          {/* Account Name */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">Account Name *</Text>
+            <TextInput
+              className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
+              placeholder="e.g., Main Checking"
+              value={name}
+              onChangeText={setName}
+              autoCapitalize="words"
             />
           </View>
-        </TouchableOpacity>
 
-        {/* Buttons */}
-        <View className="flex-row gap-3 mb-8">
-          <TouchableOpacity
-            className="flex-1 bg-gray-200 py-4 rounded-xl"
-            onPress={() => router.back()}
-            disabled={submitting}
-          >
-            <Text className="text-gray-700 text-center font-semibold text-base">Cancel</Text>
-          </TouchableOpacity>
+          {/* Account Type */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">Account Type *</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {ACCOUNT_TYPES.map((accountType) => {
+                const isSelected = type === accountType.value;
+                return (
+                  <TouchableOpacity
+                    key={accountType.value}
+                    className="flex-row items-center px-4 py-2 rounded-full"
+                    style={isSelected ? { backgroundColor: accountType.color } : { backgroundColor: 'white' }}
+                    onPress={() => setType(accountType.value)}
+                  >
+                    <Text className="mr-2">{accountType.icon}</Text>
+                    <Text
+                      className="text-sm font-medium"
+                      style={isSelected ? { color: 'white' } : { color: '#374151' }}
+                    >
+                      {accountType.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
 
+          {/* Initial Balance */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">
+              {isEditing ? 'Current Balance *' : 'Initial Balance *'}
+            </Text>
+            <View className="flex-row items-center">
+              <View className="bg-white rounded-xl flex-1 flex-row items-center px-4 py-3">
+                <Text className="text-gray-500 mr-2">
+                  {CURRENCY_OPTIONS.find((c) => c.code === currency)?.symbol}
+                </Text>
+                <TextInput
+                  className="flex-1 text-base text-gray-900"
+                  placeholder="0.00"
+                  value={balance}
+                  onChangeText={setBalance}
+                  keyboardType="decimal-pad"
+                />
+              </View>
+            </View>
+          </View>
+
+          {/* Currency */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">Currency</Text>
+            <View className="flex-row flex-wrap gap-2">
+              {CURRENCY_OPTIONS.map((curr) => {
+                const isSelected = currency === curr.code;
+                return (
+                  <TouchableOpacity
+                    key={curr.code}
+                    className="px-4 py-2 rounded-full"
+                    style={isSelected ? { backgroundColor: '#3B82F6' } : { backgroundColor: 'white' }}
+                    onPress={() => setCurrency(curr.code)}
+                  >
+                    <Text
+                      className="text-sm font-medium"
+                      style={isSelected ? { color: 'white' } : { color: '#374151' }}
+                    >
+                      {curr.symbol} {curr.code}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          </View>
+
+          {/* Bank Name (Optional) */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">Bank Name (Optional)</Text>
+            <TextInput
+              className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
+              placeholder="e.g., Chase, Bank of America"
+              value={bankName}
+              onChangeText={setBankName}
+              autoCapitalize="words"
+            />
+          </View>
+
+          {/* Account Number (Optional) */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">
+              Account Number (Optional)
+            </Text>
+            <TextInput
+              className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
+              placeholder="Last 4 digits for security"
+              value={accountNumber}
+              onChangeText={setAccountNumber}
+              keyboardType="number-pad"
+              secureTextEntry
+              maxLength={16}
+            />
+          </View>
+
+          {/* Notes (Optional) */}
+          <View className="mb-4">
+            <Text className="text-sm font-medium text-gray-700 mb-2">Notes (Optional)</Text>
+            <TextInput
+              className="bg-white rounded-xl px-4 py-3 text-base text-gray-900"
+              placeholder="Add any notes about this account..."
+              value={notes}
+              onChangeText={setNotes}
+              multiline
+              numberOfLines={4}
+              textAlignVertical="top"
+            />
+          </View>
+
+          {/* Active Status */}
           <TouchableOpacity
-            className="flex-1 py-4 rounded-xl"
-            style={{ backgroundColor: selectedTypeConfig?.color || '#007AFF' }}
-            onPress={handleSubmit}
-            disabled={submitting}
+            className="flex-row items-center justify-between bg-white rounded-xl px-4 py-4 mb-6"
+            onPress={() => setActive(!active)}
           >
-            {submitting ? (
-              <ActivityIndicator color="#fff" />
-            ) : (
-              <Text className="text-white text-center font-semibold text-base">
-                {isEditing ? 'Update' : 'Create'}
+            <View>
+              <Text className="text-base font-medium text-gray-900">Active Account</Text>
+              <Text className="text-sm text-gray-500 mt-1">
+                {active ? 'Account is active' : 'Account is inactive'}
               </Text>
-            )}
+            </View>
+            <View
+              className={`w-12 h-7 rounded-full justify-center ${active ? 'bg-blue-500' : 'bg-gray-300'
+                }`}
+            >
+              <View
+                className={`w-5 h-5 bg-white rounded-full ${active ? 'ml-auto mr-1' : 'ml-1'
+                  }`}
+              />
+            </View>
           </TouchableOpacity>
+
+          {/* Buttons */}
+          <View className="flex-row gap-3 mb-8">
+            <TouchableOpacity
+              className="flex-1 bg-gray-200 py-4 rounded-xl"
+              onPress={() => router.back()}
+              disabled={submitting}
+            >
+              <Text className="text-gray-700 text-center font-semibold text-base">Cancel</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              className="flex-1 py-4 rounded-xl"
+              style={{ backgroundColor: selectedTypeConfig?.color || '#007AFF' }}
+              onPress={handleSubmit}
+              disabled={submitting}
+            >
+              {submitting ? (
+                <ActivityIndicator color="#fff" />
+              ) : (
+                <Text className="text-white text-center font-semibold text-base">
+                  {isEditing ? 'Update' : 'Create'}
+                </Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </ScrollView>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
