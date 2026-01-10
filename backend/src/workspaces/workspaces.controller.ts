@@ -38,6 +38,11 @@ export class WorkspacesController {
     return this.workspacesService.findOne(id, user.userId);
   }
 
+  @Get(':id/dashboard')
+  getDashboard(@Param('id') id: string, @CurrentUser() user: any) {
+    return this.workspacesService.getDashboard(id, user.userId);
+  }
+
   @Patch(':id')
   update(
     @Param('id') id: string,

@@ -5,6 +5,11 @@ import { Workspace } from './entities/workspace.entity';
 import { WorkspaceMember, WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
+import { BankAccountsService } from '../bank-accounts/bank-accounts.service';
+import { BudgetsService } from '../budgets/budgets.service';
+import { TransactionsService } from '../transactions/transactions.service';
+import { DashboardStatsDto } from './dto/dashboard-stats.dto';
+import { TransactionType } from '../transactions/entities/transaction.entity';
 
 @Injectable()
 export class WorkspacesService {
@@ -13,6 +18,9 @@ export class WorkspacesService {
     private workspacesRepository: Repository<Workspace>,
     @InjectRepository(WorkspaceMember)
     private workspaceMembersRepository: Repository<WorkspaceMember>,
+    private bankAccountsService: BankAccountsService,
+    private budgetsService: BudgetsService,
+    private transactionsService: TransactionsService,
   ) {}
 
   async create(createWorkspaceDto: CreateWorkspaceDto, ownerId: string): Promise<Workspace> {
@@ -58,6 +66,61 @@ export class WorkspacesService {
     }
 
     return workspace;
+  }
+
+  async getDashboard(workspaceId: string, userId: string): Promise<DashboardStatsDto> {
+    await this.checkAccess(workspaceId, userId);
+
+    const [accounts, budgets, transactions] = await Promise.all([
+      this.bankAccountsService.findAll(workspaceId),
+      this.budgetsService.findAll(workspaceId),
+      this.transactionsService.findAll(workspaceId),
+    ]);
+
+    const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance), 0);
+
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+
+    const monthlyTransactions = transactions.filter(t => {
+      const date = new Date(t.date);
+      return date >= startOfMonth && date <= endOfMonth;
+    });
+
+    const totalIncome = monthlyTransactions
+      .filter(t => t.type === TransactionType.INCOME)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    const totalExpenses = monthlyTransactions
+      .filter(t => t.type === TransactionType.EXPENSE)
+      .reduce((sum, t) => sum + Number(t.amount), 0);
+
+    // Spending by category (all time or monthly? Let's do monthly for dashboard relevance)
+    const categorySpending: Record<string, { amount: number; color: string }> = {};
+    monthlyTransactions
+      .filter(t => t.type === TransactionType.EXPENSE && t.category)
+      .forEach(t => {
+        const catName = t.category!.name;
+        if (!categorySpending[catName]) {
+          categorySpending[catName] = { amount: 0, color: t.category!.color || '#8E8E93' };
+        }
+        categorySpending[catName].amount += Number(t.amount);
+      });
+
+    const spendingBycategory = Object.entries(categorySpending)
+      .map(([category, { amount, color }]) => ({ category, amount, color }))
+      .sort((a, b) => b.amount - a.amount);
+
+    return {
+      totalBalance,
+      totalIncome,
+      totalExpenses,
+      accounts: accounts.slice(0, 3), // Top 3 accounts
+      budgets: budgets.slice(0, 3),   // Top 3 budgets
+      recentTransactions: transactions.slice(0, 5), // Last 5 transactions
+      spendingBycategory,
+    };
   }
 
   async update(id: string, updateWorkspaceDto: UpdateWorkspaceDto, userId: string): Promise<Workspace> {
