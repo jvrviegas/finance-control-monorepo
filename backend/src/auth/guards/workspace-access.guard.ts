@@ -8,7 +8,11 @@ import {
 import { Reflector } from '@nestjs/core';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { WorkspaceMember, WorkspaceRole } from '../../workspace-members/entities/workspace-member.entity';
+import {
+  WorkspaceMember,
+  WorkspaceRole,
+} from '../../workspace-members/entities/workspace-member.entity';
+import { AuthenticatedRequest } from '../interfaces/authenticated-request.interface';
 
 export const WORKSPACE_ROLES_KEY = 'workspaceRoles';
 export const RequireWorkspaceRoles = (...roles: WorkspaceRole[]) =>
@@ -20,7 +24,7 @@ export class WorkspaceAccessGuard implements CanActivate {
     private reflector: Reflector,
     @InjectRepository(WorkspaceMember)
     private workspaceMembersRepository: Repository<WorkspaceMember>,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredRoles = this.reflector.getAllAndOverride<WorkspaceRole[]>(
@@ -28,16 +32,20 @@ export class WorkspaceAccessGuard implements CanActivate {
       [context.getHandler(), context.getClass()],
     );
 
-    const request = context.switchToHttp().getRequest();
+    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
     const user = request.user;
-    
+
     if (!user) {
       throw new ForbiddenException('User not authenticated');
     }
 
     // Extract workspace ID from route params or body
-    const workspaceId = request.params.id || request.params.workspaceId || request.body.workspaceId;
-    
+    // Note: Prioritize workspaceId over id to avoid conflicts with resource IDs in nested routes
+    const workspaceId =
+      request.params.workspaceId ||
+      request.params.id ||
+      request.body.workspaceId;
+
     if (!workspaceId) {
       throw new ForbiddenException('Workspace ID not found in request');
     }
@@ -54,9 +62,11 @@ export class WorkspaceAccessGuard implements CanActivate {
       throw new ForbiddenException('You do not have access to this workspace');
     }
 
+    // Attach member info to request for use in controllers
+    request.workspaceMember = member;
+
     // If no specific roles required, just being a member is enough
     if (!requiredRoles || requiredRoles.length === 0) {
-      request.workspaceMember = member;
       return true;
     }
 
@@ -67,8 +77,6 @@ export class WorkspaceAccessGuard implements CanActivate {
       );
     }
 
-    // Attach member info to request for use in controllers
-    request.workspaceMember = member;
     return true;
   }
 }
