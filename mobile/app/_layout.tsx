@@ -1,5 +1,5 @@
 import { Slot, useRouter, useSegments } from 'expo-router';
-import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { useEffect } from 'react';
 import { AuthProvider, useAuth, WorkspaceProvider } from '../src/contexts';
 import { WebSocketProvider } from '../src/contexts/WebSocketContext';
@@ -24,7 +24,11 @@ function RootLayoutNav() {
     }
   }, [isAuthenticated, loading, segments]);
 
-  return <Slot />;
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+      <Slot />
+    </SafeAreaView>
+  );
 }
 
 export default function RootLayout() {
