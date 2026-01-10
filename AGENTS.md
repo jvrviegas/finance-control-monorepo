@@ -1,103 +1,97 @@
-# Agent Instructions
+# Finance Control - Agent Instructions
 
-This project uses **bd** (beads) for issue tracking. Run `bd onboard` to get started.
+This project is a monorepo consisting of a NestJS backend and an Expo-based React Native mobile app.
 
-## Quick Reference
+## 🚀 Critical Workflow: Beads & Git
 
-```bash
-bd ready              # Find available work
-bd show <id>          # View issue details
-bd update <id> --status in_progress  # Claim work
-bd close <id>         # Complete work
-bd sync               # Sync with git
-```
+This project uses **bd** (beads) for issue tracking. Work is ONLY complete when changes are pushed to remote.
 
-## Landing the Plane (Session Completion)
+### Essential Commands
+- `bd ready` - Find available work (unblocked issues)
+- `bd show <id>` - View issue details
+- `bd update <id> --status in_progress` - Claim an issue
+- `bd close <id>` - Complete an issue
+- `bd sync` - Sync beads state with git (always run before commit/push)
 
-**When ending a work session**, you MUST complete ALL steps below. Work is NOT complete until `git push` succeeds.
-
-**MANDATORY WORKFLOW:**
-
-1. **File issues for remaining work** - Create issues for anything that needs follow-up
-2. **Run quality gates** (if code changed) - Tests, linters, builds
-3. **Update issue status** - Close finished work, update in-progress items
-4. **PUSH TO REMOTE** - This is MANDATORY:
+### Landing the Plane (Session Completion)
+1. **Run Quality Gates**: Ensure tests, lint, and build pass.
+2. **Update Beads**: Close finished issues, update in-progress ones.
+3. **MANDATORY PUSH**:
    ```bash
    git pull --rebase
    bd sync
+   git add .
+   git commit -m "feat: description"
    git push
-   git status  # MUST show "up to date with origin"
    ```
-5. **Clean up** - Clear stashes, prune remote branches
-6. **Verify** - All changes committed AND pushed
-7. **Hand off** - Provide context for next session
-
-**CRITICAL RULES:**
-- Work is NOT complete until `git push` succeeds
-- NEVER stop before pushing - that leaves work stranded locally
-- NEVER say "ready to push when you are" - YOU must push
-- If push fails, resolve and retry until it succeeds
-
-
-<!-- bv-agent-instructions-v1 -->
 
 ---
 
-## Beads Workflow Integration
+## 🛠️ Build, Lint & Test Commands
 
-This project uses [beads_viewer](https://github.com/Dicklesworthstone/beads_viewer) for issue tracking. Issues are stored in `.beads/` and tracked in git.
+### Backend (`/backend`)
+- **Build**: `npm run build`
+- **Lint**: `npm run lint` (uses ESLint/Prettier)
+- **Test (All)**: `npm run test`
+- **Test (Single File)**: `npx jest src/path/to/file.spec.ts`
+- **Test (Watch)**: `npm run test:watch`
+- **Database Test**: `npx ts-node src/database-test.ts`
 
-### Essential Commands
+### Mobile (`/mobile`)
+- **Start**: `npm start`
+- **Lint**: `npx eslint .`
+- **Type Check**: `npx tsc`
+- **Clean Cache**: `npx expo start --clear`
 
-```bash
-# View issues (launches TUI - avoid in automated sessions)
-bv
+---
 
-# CLI commands for agents (use these instead)
-bd ready              # Show issues ready to work (no blockers)
-bd list --status=open # All open issues
-bd show <id>          # Full issue details with dependencies
-bd create --title="..." --type=task --priority=2
-bd update <id> --status=in_progress
-bd close <id> --reason="Completed"
-bd close <id1> <id2>  # Close multiple issues at once
-bd sync               # Commit and push changes
-```
+## 🎨 Code Style & Guidelines
 
-### Workflow Pattern
+### General
+- **Language**: TypeScript (Strict Mode).
+- **Formatting**: Prettier (2-space indentation).
+- **Naming**: 
+  - `PascalCase` for Classes, Components, Interfaces.
+  - `camelCase` for variables, functions, instances.
+  - `kebab-case` for file names (except React components which use `PascalCase.tsx`).
 
-1. **Start**: Run `bd ready` to find actionable work
-2. **Claim**: Use `bd update <id> --status=in_progress`
-3. **Work**: Implement the task
-4. **Complete**: Use `bd close <id>`
-5. **Sync**: Always run `bd sync` at session end
+### Backend (NestJS)
+- **Architecture**: Modular (Feature-based). Each feature has its own folder with `.module.ts`, `.controller.ts`, `.service.ts`.
+- **Entities**: MUST extend `BaseEntity` (from `common/entities/base.entity.ts`). Use TypeORM decorators.
+- **DTOs**: Use classes with `class-validator` for input validation.
+- **Errors**: Throw built-in NestJS `HttpException` (e.g., `NotFoundException`, `BadRequestException`).
+- **Imports**: Preferred order: NestJS/External -> Local Modules -> Entities/DTOs -> Common.
 
-### Key Concepts
+### Mobile (React Native / Expo)
+- **Routing**: Expo Router (file-based). 
+  - `app/` contains routes.
+  - `(auth)/` for login, `(tabs)/` for main navigation.
+- **Styling**: NativeWind (Tailwind CSS) + iOS System Colors.
+  - Use `className` for styling.
+  - Refer to `src/theme/colors.ts` for iOS system colors (e.g., `text-systemBlue`).
+- **Components**: Functional components only. Use `interface Props` for typing.
+- **Design**: iOS-first approach. Use `Card`, `Button`, and `Input` components from `src/components/`.
 
-- **Dependencies**: Issues can block other issues. `bd ready` shows only unblocked work.
-- **Priority**: P0=critical, P1=high, P2=medium, P3=low, P4=backlog (use numbers, not words)
-- **Types**: task, bug, feature, epic, question, docs
-- **Blocking**: `bd dep add <issue> <depends-on>` to add dependencies
+### Error Handling
+- **Backend**: Global `ValidationPipe` handles DTO validation. Use `try-catch` in services only when specific handling is needed; otherwise, let exceptions bubble up to NestJS filters.
+- **Mobile**: Use `ErrorBoundary` for component crashes. For API calls, handle errors within hooks or services using `Toast` or visual feedback.
 
-### Session Protocol
+### Types
+- **Always define return types** for functions and methods.
+- **Avoid `any`**; use `unknown` if a type is truly unknown.
+- **Interfaces over Types** for object definitions that might be extended.
 
-**Before ending any session, run this checklist:**
+---
 
-```bash
-git status              # Check what changed
-git add <files>         # Stage code changes
-bd sync                 # Commit beads changes
-git commit -m "..."     # Commit code
-bd sync                 # Commit any new beads changes
-git push                # Push to remote
-```
+## 📁 Key File Locations
+- **Backend Entities**: `backend/src/<module>/entities/*.entity.ts`
+- **Mobile Screens**: `mobile/app/**/*.tsx`
+- **Mobile Components**: `mobile/src/components/*.tsx`
+- **Theme/Styles**: `mobile/src/theme/`
 
-### Best Practices
+---
 
-- Check `bd ready` at session start to find available work
-- Update status as you work (in_progress → closed)
-- Create new issues with `bd create` when you discover tasks
-- Use descriptive titles and set appropriate priority/type
-- Always `bd sync` before ending session
-
-<!-- end-bv-agent-instructions -->
+## ⚠️ Safety & Constraints
+- **Secrets**: NEVER commit `.env` files. Use `.env.example` as a template.
+- **Migrations**: Always run `npm run migration:run` after pulling changes that affect entities.
+- **Database**: PostgreSQL must be running (usually via Docker).

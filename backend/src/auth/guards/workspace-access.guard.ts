@@ -24,7 +24,7 @@ export class WorkspaceAccessGuard implements CanActivate {
     private reflector: Reflector,
     @InjectRepository(WorkspaceMember)
     private workspaceMembersRepository: Repository<WorkspaceMember>,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const requiredRoles = this.reflector.getAllAndOverride<WorkspaceRole[]>(
@@ -50,12 +50,14 @@ export class WorkspaceAccessGuard implements CanActivate {
       throw new ForbiddenException('Workspace ID not found in request');
     }
 
+    const where = {
+      workspaceId,
+      userId: user.userId,
+    };
+
     // Check if user is a member of the workspace
     const member = await this.workspaceMembersRepository.findOne({
-      where: {
-        workspaceId,
-        userId: user.userId,
-      },
+      where,
     });
 
     if (!member) {

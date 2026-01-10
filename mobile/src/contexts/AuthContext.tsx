@@ -80,7 +80,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       console.log("⚠️  IMPORTANT: Make sure this URL is added to Supabase dashboard:");
       console.log("   Settings → Authentication → URL Configuration → Redirect URLs");
       console.log("   Add:", redirectUrl);
-      
+
       // Get the OAuth URL from Supabase
       const { data, error } = await supabase.auth.signInWithOAuth({
         provider: "google",
@@ -111,10 +111,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
       if (result.type === "success" && result.url) {
         console.log("✅ OAuth success! Callback URL:", result.url);
-        
+
         // Parse the URL to extract tokens
         const url = result.url;
-        
+
         // Supabase returns tokens in the URL hash
         const hashParams = new URLSearchParams(url.split("#")[1]);
         const accessToken = hashParams.get("access_token");

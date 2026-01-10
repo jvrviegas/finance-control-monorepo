@@ -41,6 +41,12 @@ export interface CreateBudgetDto {
 
 export interface UpdateBudgetDto extends Partial<CreateBudgetDto> {}
 
+export interface TransferBudgetDto {
+  fromBudgetId: string;
+  toBudgetId: string;
+  amount: number;
+}
+
 export const budgetsApi = {
   /**
    * Get all budgets for a workspace
@@ -83,5 +89,16 @@ export const budgetsApi = {
    */
   delete: async (workspaceId: string, id: string): Promise<void> => {
     await api.delete(`/workspaces/${workspaceId}/budgets/${id}`);
+  },
+
+  /**
+   * Transfer funds between budgets
+   */
+  transfer: async (
+    workspaceId: string,
+    data: TransferBudgetDto,
+  ): Promise<{ fromBudget: Budget; toBudget: Budget }> => {
+    const response = await api.post(`/workspaces/${workspaceId}/budgets/transfer`, data);
+    return response.data;
   },
 };

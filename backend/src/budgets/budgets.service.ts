@@ -1,10 +1,12 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, DataSource } from 'typeorm';
 import { Budget } from './entities/budget.entity';
 import { CreateBudgetDto } from './dto/create-budget.dto';
 import { UpdateBudgetDto } from './dto/update-budget.dto';
+import { TransferBudgetDto } from './dto/transfer-budget.dto';
 import { WorkspaceGateway } from '../websocket/websocket.gateway';
+import { ActivityLogService } from '../activity-log/activity-log.service';
 
 @Injectable()
 export class BudgetsService {
@@ -12,6 +14,8 @@ export class BudgetsService {
     @InjectRepository(Budget)
     private readonly budgetRepository: Repository<Budget>,
     private readonly workspaceGateway: WorkspaceGateway,
+    private readonly activityLogService: ActivityLogService,
+    private dataSource: DataSource,
   ) {}
 
   async create(
@@ -102,5 +106,79 @@ export class BudgetsService {
     );
     
     await this.budgetRepository.remove(budget);
+  }
+
+  async transfer(
+    workspaceId: string,
+    userId: string,
+    transferBudgetDto: TransferBudgetDto,
+  ): Promise<{ fromBudget: Budget; toBudget: Budget }> {
+    const { fromBudgetId, toBudgetId, amount } = transferBudgetDto;
+
+    if (fromBudgetId === toBudgetId) {
+      throw new BadRequestException('Cannot transfer to the same budget');
+    }
+
+    const queryRunner = this.dataSource.createQueryRunner();
+    await queryRunner.connect();
+    await queryRunner.startTransaction();
+
+    try {
+      const fromBudget = await queryRunner.manager.findOne(Budget, {
+        where: { id: fromBudgetId, workspaceId },
+      });
+      const toBudget = await queryRunner.manager.findOne(Budget, {
+        where: { id: toBudgetId, workspaceId },
+      });
+
+      if (!fromBudget || !toBudget) {
+        throw new NotFoundException('One or both budgets not found');
+      }
+
+      // Convert to numbers to ensure correct arithmetic
+      fromBudget.amount = Number(fromBudget.amount) - Number(amount);
+      toBudget.amount = Number(toBudget.amount) + Number(amount);
+
+      const savedFromBudget = await queryRunner.manager.save(fromBudget);
+      const savedToBudget = await queryRunner.manager.save(toBudget);
+
+      await this.activityLogService.log(
+        workspaceId,
+        userId,
+        'BUDGET_TRANSFER',
+        'budget',
+        fromBudgetId,
+        {
+          fromBudgetId,
+          toBudgetId,
+          amount,
+          fromBudgetName: fromBudget.name,
+          toBudgetName: toBudget.name,
+        },
+      );
+
+      await queryRunner.commitTransaction();
+
+      // Emit WebSocket events
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'budget',
+        'updated',
+        savedFromBudget,
+      );
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'budget',
+        'updated',
+        savedToBudget,
+      );
+
+      return { fromBudget: savedFromBudget, toBudget: savedToBudget };
+    } catch (err) {
+      await queryRunner.rollbackTransaction();
+      throw err;
+    } finally {
+      await queryRunner.release();
+    }
   }
 }

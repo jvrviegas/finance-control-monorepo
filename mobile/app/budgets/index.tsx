@@ -105,12 +105,20 @@ export default function BudgetsScreen() {
           <Text className="text-systemBlue text-lg">Back</Text>
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-label">Budgets</Text>
-        <TouchableOpacity 
-          onPress={() => router.push('/budgets/form')}
-          className="bg-systemBlue px-4 py-2 rounded-full"
-        >
-          <Text className="text-white font-semibold">+ Add</Text>
-        </TouchableOpacity>
+        <View className="flex-row items-center">
+          <TouchableOpacity 
+            onPress={() => router.push('/budgets/transfer')}
+            className="mr-3 bg-systemGray6 px-3 py-2 rounded-full"
+          >
+            <Text className="text-systemBlue font-semibold">Transfer</Text>
+          </TouchableOpacity>
+          <TouchableOpacity 
+            onPress={() => router.push('/budgets/form')}
+            className="bg-systemBlue px-4 py-2 rounded-full"
+          >
+            <Text className="text-white font-semibold">+ Add</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       {loading ? (
