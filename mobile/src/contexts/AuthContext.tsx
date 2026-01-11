@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 import { Session } from "@supabase/supabase-js";
 import { supabase } from "../lib/supabase";
 import api from "../services/api";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as WebBrowser from "expo-web-browser";
 import * as Linking from "expo-linking";
 
@@ -85,6 +86,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
         options: {
           redirectTo: redirectUrl,
           skipBrowserRedirect: true,
+          queryParams: {
+            prompt: 'select_account', // Force Google to show account picker
+          },
         },
       });
 
@@ -158,13 +162,26 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const signOut = async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      console.error("Error signing out:", error);
+    try {
+      // Clear Supabase session
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        console.error("Error signing out:", error);
+        throw error;
+      }
+
+      // Clear workspace selection from storage
+      await AsyncStorage.removeItem('@finance_control:workspace_id');
+
+      // Clear local state
+      setUser(null);
+      setSession(null);
+
+      console.log("✅ Sign out complete - all data cleared");
+    } catch (error) {
+      console.error("❌ Error during sign out:", error);
       throw error;
     }
-    setUser(null);
-    setSession(null);
   };
 
   return (

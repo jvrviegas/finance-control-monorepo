@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { Workspace, workspacesApi } from '../services/api/workspaces';
+import { Workspace, WorkspaceRole, workspacesApi } from '../services/api/workspaces';
 import { useAuth } from './AuthContext';
 import { useWebSocket } from './WebSocketContext';
 
@@ -8,6 +8,7 @@ interface WorkspaceContextData {
   currentWorkspace: Workspace | null;
   workspaces: Workspace[];
   loading: boolean;
+  currentUserRole: WorkspaceRole | null;
   selectWorkspace: (workspace: Workspace) => Promise<void>;
   refreshWorkspaces: () => Promise<void>;
 }
@@ -20,6 +21,8 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [currentWorkspace, setCurrentWorkspace] = useState<Workspace | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const currentUserRole = currentWorkspace?.userRole || null;
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -106,6 +109,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         currentWorkspace,
         workspaces,
         loading,
+        currentUserRole,
         selectWorkspace,
         refreshWorkspaces,
       }}

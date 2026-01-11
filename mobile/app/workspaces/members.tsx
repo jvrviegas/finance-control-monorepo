@@ -9,10 +9,13 @@ import { MemberAvatar } from '../../src/components';
 
 export default function MembersScreen() {
   const router = useRouter();
-  const { currentWorkspace } = useWorkspace();
+  const { currentWorkspace, currentUserRole } = useWorkspace();
   const { user } = useAuth();
   const [members, setMembers] = useState<WorkspaceMember[]>([]);
   const [loading, setLoading] = useState(true);
+
+  const canManageMembers = currentUserRole === WorkspaceRole.OWNER || currentUserRole === WorkspaceRole.ADMIN;
+  const canChangeRoles = currentUserRole === WorkspaceRole.OWNER;
 
   useEffect(() => {
     if (currentWorkspace) {
@@ -35,33 +38,55 @@ export default function MembersScreen() {
   };
 
   const handleMemberOptions = (member: WorkspaceMember) => {
-    // Only show options if user is not modifying themselves (or add logic for leaving workspace)
+    // Only show options if user is not modifying themselves and has permissions
     if (member.userId === user?.id) return;
+    if (!canManageMembers) return;
+
+    const options: string[] = ['Cancel'];
+    const actions: (() => void)[] = [];
+
+    if (canChangeRoles) {
+      options.push('Change Role');
+      actions.push(() => promptRoleChange(member));
+    }
+
+    if (canManageMembers) {
+      options.push('Remove Member');
+      actions.push(() => confirmRemove(member));
+    }
 
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          options: ['Cancel', 'Change Role', 'Remove Member'],
-          destructiveButtonIndex: 2,
+          options,
+          destructiveButtonIndex: options.length - 1,
           cancelButtonIndex: 0,
         },
         (buttonIndex) => {
-          if (buttonIndex === 1) {
-            promptRoleChange(member);
-          } else if (buttonIndex === 2) {
-            confirmRemove(member);
+          if (buttonIndex > 0 && buttonIndex <= actions.length) {
+            actions[buttonIndex - 1]();
           }
         }
       );
     } else {
+      const buttons = [{ text: 'Cancel', style: 'cancel' as const }];
+
+      if (canChangeRoles) {
+        buttons.push({ text: 'Change Role', onPress: () => promptRoleChange(member) });
+      }
+
+      if (canManageMembers) {
+        buttons.push({
+          text: 'Remove Member',
+          onPress: () => confirmRemove(member),
+          style: 'destructive' as const
+        });
+      }
+
       Alert.alert(
         'Manage Member',
         `What would you like to do with ${member.user.displayName}?`,
-        [
-          { text: 'Cancel', style: 'cancel' },
-          { text: 'Change Role', onPress: () => promptRoleChange(member) },
-          { text: 'Remove Member', onPress: () => confirmRemove(member), style: 'destructive' },
-        ]
+        buttons
       );
     }
   };
@@ -127,10 +152,11 @@ export default function MembersScreen() {
 
   const renderMemberItem = ({ item }: { item: WorkspaceMember }) => {
     const isMe = item.userId === user?.id;
+    const canInteract = !isMe && canManageMembers;
     return (
-      <TouchableOpacity 
+      <TouchableOpacity
         onPress={() => handleMemberOptions(item)}
-        disabled={isMe}
+        disabled={!canInteract}
         className="flex-row items-center px-4 py-4 border-b border-systemGray6 bg-white"
       >
         <View className="mr-3">
@@ -160,9 +186,13 @@ export default function MembersScreen() {
           <Text className="text-systemBlue text-lg">Back</Text>
         </TouchableOpacity>
         <Text className="text-lg font-bold text-label">Members</Text>
-        <TouchableOpacity onPress={() => router.push('/workspaces/invite')}>
-          <Text className="text-systemBlue text-lg">Invite</Text>
-        </TouchableOpacity>
+        {canManageMembers ? (
+          <TouchableOpacity onPress={() => router.push('/workspaces/invite')}>
+            <Text className="text-systemBlue text-lg">Invite</Text>
+          </TouchableOpacity>
+        ) : (
+          <View style={{ width: 50 }} />
+        )}
       </View>
 
       {loading ? (

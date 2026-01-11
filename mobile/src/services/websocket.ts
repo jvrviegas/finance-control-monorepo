@@ -114,7 +114,8 @@ class WebSocketService {
   leaveWorkspace(workspaceId: string): Promise<{ success: boolean; workspaceId: string }> {
     return new Promise((resolve, reject) => {
       if (!this.socket?.connected) {
-        reject(new Error('Socket not connected'));
+        console.log('Socket not connected, treating leaveWorkspace as success');
+        resolve({ success: true, workspaceId });
         return;
       }
 

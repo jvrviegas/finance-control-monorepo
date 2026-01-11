@@ -15,6 +15,7 @@ export interface Workspace {
   name: string;
   currency: string;
   ownerId: string;
+  userRole: WorkspaceRole;
 }
 
 export interface DashboardStats {

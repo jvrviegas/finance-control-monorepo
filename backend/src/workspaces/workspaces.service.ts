@@ -5,6 +5,7 @@ import { Workspace } from './entities/workspace.entity';
 import { WorkspaceMember, WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
 import { CreateWorkspaceDto } from './dto/create-workspace.dto';
 import { UpdateWorkspaceDto } from './dto/update-workspace.dto';
+import { WorkspaceWithRoleDto } from './dto/workspace-with-role.dto';
 import { BankAccountsService } from '../bank-accounts/bank-accounts.service';
 import { BudgetsService } from '../budgets/budgets.service';
 import { TransactionsService } from '../transactions/transactions.service';
@@ -42,14 +43,17 @@ export class WorkspacesService {
     return savedWorkspace;
   }
 
-  async findAll(userId: string): Promise<Workspace[]> {
+  async findAll(userId: string): Promise<WorkspaceWithRoleDto[]> {
     // Find all workspaces where user is a member
     const members = await this.workspaceMembersRepository.find({
       where: { userId },
       relations: ['workspace'],
     });
 
-    return members.map(member => member.workspace);
+    return members.map(member => ({
+      ...member.workspace,
+      userRole: member.role,
+    }));
   }
 
   async findOne(id: string, userId: string): Promise<Workspace> {

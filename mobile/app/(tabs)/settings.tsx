@@ -1,10 +1,13 @@
 import { View, Text, TouchableOpacity, ScrollView } from 'react-native';
 import { Button, WorkspaceSwitcher } from '../../src/components';
 import { useAuth } from '../../src/contexts/AuthContext';
+import { useWorkspace } from '../../src/contexts/WorkspaceContext';
+import { WorkspaceRole } from '../../src/services/api/workspaces';
 import { useRouter } from 'expo-router';
 
 export default function SettingsScreen() {
   const { signOut, user } = useAuth();
+  const { currentUserRole } = useWorkspace();
   const router = useRouter();
 
   const handleSignOut = async () => {
@@ -46,15 +49,19 @@ export default function SettingsScreen() {
             </View>
           </View>
 
-          <View className="mt-8">
-            <Text className="text-xs font-semibold text-systemGray uppercase px-1 mb-2">Workspace Management</Text>
-            <View className="bg-systemBackground border-t border-systemGray6">
-              <SettingRow title="Categories" color="#34C759" onPress={() => router.push('/categories')} />
-              <SettingRow title="Budgets" color="#FF9500" onPress={() => router.push('/budgets')} />
-              <SettingRow title="Transfer Funds" color="#5856D6" onPress={() => router.push('/transfers/new')} />
-              <SettingRow title="Members" color="#8E8E93" onPress={() => router.push('/workspaces/members')} />
+          {currentUserRole && currentUserRole !== WorkspaceRole.VIEWER && (
+            <View className="mt-8">
+              <Text className="text-xs font-semibold text-systemGray uppercase px-1 mb-2">Workspace Management</Text>
+              <View className="bg-systemBackground border-t border-systemGray6">
+                <SettingRow title="Categories" color="#34C759" onPress={() => router.push('/categories')} />
+                <SettingRow title="Budgets" color="#FF9500" onPress={() => router.push('/budgets')} />
+                <SettingRow title="Transfer Funds" color="#5856D6" onPress={() => router.push('/transfers/new')} />
+                {(currentUserRole === WorkspaceRole.OWNER || currentUserRole === WorkspaceRole.ADMIN) && (
+                  <SettingRow title="Members" color="#8E8E93" onPress={() => router.push('/workspaces/members')} />
+                )}
+              </View>
             </View>
-          </View>
+          )}
 
           <View className="mt-12 mb-10">
             <Button
