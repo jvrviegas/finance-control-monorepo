@@ -59,7 +59,7 @@ export function useOptimisticUpdate<T extends OptimisticItem>({
         ...itemData,
         id: tempId,
         _optimistic: true,
-      } as T;
+      } as unknown as T;
 
       // Add optimistic item immediately
       setItems((prev) => [...prev, optimisticItem]);

@@ -4,6 +4,7 @@ import { useAuth } from './AuthContext';
 
 interface WebSocketContextType {
   isConnected: boolean;
+  onlineUsers: Set<string>;
   joinWorkspace: (workspaceId: string) => Promise<void>;
   leaveWorkspace: (workspaceId: string) => Promise<void>;
   onResourceUpdate: (callback: (update: ResourceUpdate) => void) => void;
@@ -28,6 +29,7 @@ interface WebSocketProviderProps {
 export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }) => {
   const { isAuthenticated } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
+  const [onlineUsers, setOnlineUsers] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let mounted = true;
@@ -37,6 +39,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
         if (websocketService.isConnected()) {
           websocketService.disconnect();
           setIsConnected(false);
+          setOnlineUsers(new Set());
         }
         return;
       }
@@ -56,7 +59,31 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
         socket.on('connect', updateConnectionStatus);
         socket.on('disconnect', updateConnectionStatus);
 
+        // Listen for member status updates globally to update state
+        const handleMemberStatus = (status: MemberStatus) => {
+          if (!mounted) return;
+          
+          setOnlineUsers((prev) => {
+            const next = new Set(prev);
+            if (status.status === 'online') {
+              next.add(status.userId);
+            } else {
+              next.delete(status.userId);
+            }
+            return next;
+          });
+        };
+
+        socket.on('memberStatus', handleMemberStatus);
+
         updateConnectionStatus();
+        
+        return () => {
+            socket.off('connect', updateConnectionStatus);
+            socket.off('disconnect', updateConnectionStatus);
+            socket.off('memberStatus', handleMemberStatus);
+        };
+
       } catch (error) {
         console.error('Failed to initialize WebSocket:', error);
         if (mounted) {
@@ -65,16 +92,21 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
       }
     };
 
-    initializeWebSocket();
+    const cleanup = initializeWebSocket();
 
     return () => {
       mounted = false;
+      // We can't await the cleanup of initializeWebSocket here directly, 
+      // but the mounted flag handles state updates.
     };
   }, [isAuthenticated]);
 
   const joinWorkspace = async (workspaceId: string) => {
     try {
-      await websocketService.joinWorkspace(workspaceId);
+      const response = await websocketService.joinWorkspace(workspaceId);
+      if (response.onlineUserIds) {
+        setOnlineUsers(new Set(response.onlineUserIds));
+      }
     } catch (error) {
       console.error('Failed to join workspace:', error);
       throw error;
@@ -84,6 +116,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
   const leaveWorkspace = async (workspaceId: string) => {
     try {
       await websocketService.leaveWorkspace(workspaceId);
+      setOnlineUsers(new Set());
     } catch (error) {
       console.error('Failed to leave workspace:', error);
       throw error;
@@ -104,6 +137,7 @@ export const WebSocketProvider: React.FC<WebSocketProviderProps> = ({ children }
 
   const value: WebSocketContextType = {
     isConnected,
+    onlineUsers,
     joinWorkspace,
     leaveWorkspace,
     onResourceUpdate,

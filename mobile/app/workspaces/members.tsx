@@ -5,6 +5,7 @@ import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { membersApi, WorkspaceMember } from '../../src/services/api/members';
 import { WorkspaceRole } from '../../src/services/api/workspaces';
+import { MemberAvatar } from '../../src/components';
 
 export default function MembersScreen() {
   const router = useRouter();
@@ -81,9 +82,6 @@ export default function MembersScreen() {
         }
       );
     } else {
-      // For Android, simple alert isn't enough for selection. 
-      // In a real app, use a bottom sheet or modal. 
-      // For now, let's just alert that this is limited.
       Alert.alert('Role Change', 'Select a new role', roles.map(role => ({
         text: role.toUpperCase(),
         onPress: () => handleChangeRole(member, role)
@@ -135,10 +133,12 @@ export default function MembersScreen() {
         disabled={isMe}
         className="flex-row items-center px-4 py-4 border-b border-systemGray6 bg-white"
       >
-        <View className="w-10 h-10 bg-systemBlue rounded-full items-center justify-center mr-3">
-          <Text className="text-white font-bold text-lg">
-            {item.user.displayName?.charAt(0).toUpperCase() || 'U'}
-          </Text>
+        <View className="mr-3">
+          <MemberAvatar 
+            userId={item.userId}
+            name={item.user.displayName || 'User'} 
+            avatarUrl={item.user.photoUrl}
+          />
         </View>
         <View className="flex-1">
           <Text className="text-base font-semibold text-label">

@@ -90,7 +90,7 @@ class WebSocketService {
     });
   }
 
-  joinWorkspace(workspaceId: string): Promise<{ success: boolean; workspaceId: string }> {
+  joinWorkspace(workspaceId: string): Promise<{ success: boolean; workspaceId: string; onlineUserIds: string[] }> {
     return new Promise((resolve, reject) => {
       if (!this.socket?.connected) {
         reject(new Error('Socket not connected'));
@@ -101,7 +101,7 @@ class WebSocketService {
 
       this.socket.emit('joinWorkspace', { workspaceId }, (response: any) => {
         if (response?.success) {
-          console.log(`📡 Joined workspace: ${workspaceId}`);
+          console.log(`📡 Joined workspace: ${workspaceId} with ${response.onlineUserIds?.length || 0} online users`);
           resolve(response);
         } else {
           console.error('Failed to join workspace:', response);

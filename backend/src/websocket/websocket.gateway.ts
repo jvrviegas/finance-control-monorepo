@@ -60,7 +60,7 @@ export class WorkspaceGateway
 
   @UseGuards(WsAuthGuard)
   @SubscribeMessage('joinWorkspace')
-  handleJoinWorkspace(
+  async handleJoinWorkspace(
     @ConnectedSocket() client: AuthenticatedSocket,
     @MessageBody() data: { workspaceId: string },
     @WsUser() user: { userId: string; email: string },
@@ -88,7 +88,20 @@ export class WorkspaceGateway
     // Notify other members
     this.emitMemberStatus(workspaceId, user.userId, 'online');
 
-    return { success: true, workspaceId };
+    // Get list of currently online users in this workspace
+    const onlineUserIds: string[] = [];
+    const roomSockets = this.server.sockets.adapter.rooms.get(roomName);
+    
+    if (roomSockets) {
+      for (const socketId of roomSockets) {
+        const socket = this.server.sockets.sockets.get(socketId) as AuthenticatedSocket;
+        if (socket && socket.userId) {
+          onlineUserIds.push(socket.userId);
+        }
+      }
+    }
+
+    return { success: true, workspaceId, onlineUserIds };
   }
 
   @UseGuards(WsAuthGuard)
