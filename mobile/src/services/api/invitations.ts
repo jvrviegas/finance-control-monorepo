@@ -18,6 +18,16 @@ export interface WorkspaceInvitation {
   expiresAt: string;
   status: InvitationStatus;
   createdAt: string;
+  // Relations (populated in some endpoints)
+  workspace?: {
+    id: string;
+    name: string;
+  };
+  invitedBy?: {
+    id: string;
+    displayName: string;
+    email: string;
+  };
 }
 
 export const invitationsApi = {
