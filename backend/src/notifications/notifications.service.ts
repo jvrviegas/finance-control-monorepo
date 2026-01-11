@@ -22,7 +22,8 @@ export class NotificationsService {
     invitedBy: string,
     token: string,
   ): Promise<void> {
-    const inviteUrl = `${process.env.CORS_ORIGIN || 'http://localhost:8081'}/invitations/${token}`;
+    const baseUrl = process.env.APP_REDIRECT_URL || process.env.CORS_ORIGIN || 'http://localhost:8081';
+    const inviteUrl = `${baseUrl}/invitations/${token}`;
     
     if (this.resend) {
       try {
