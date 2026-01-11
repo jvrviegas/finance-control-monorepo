@@ -90,11 +90,14 @@ export class WorkspaceGateway
 
     // Get list of currently online users in this workspace
     const onlineUserIds: string[] = [];
-    const roomSockets = this.server.sockets.adapter.rooms.get(roomName);
+    // When using namespaces, 'server' is actually the Namespace instance
+    const server = this.server as any;
+    const roomSockets = server.adapter.rooms.get(roomName);
     
     if (roomSockets) {
       for (const socketId of roomSockets) {
-        const socket = this.server.sockets.sockets.get(socketId) as AuthenticatedSocket;
+        // server.sockets is a Map<string, Socket> in v4
+        const socket = server.sockets.get(socketId) as AuthenticatedSocket;
         if (socket && socket.userId) {
           onlineUserIds.push(socket.userId);
         }
