@@ -33,6 +33,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  console.log({ user })
+
   useEffect(() => {
     // Get initial session
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -48,6 +50,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, session) => {
+      console.log("🔄 [AUTH] Auth state changed:", {
+        event: _event,
+        hasSession: !!session,
+        email: session?.user?.email,
+      });
       setSession(session);
       if (session) {
         loadUserProfile();
@@ -62,11 +69,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const loadUserProfile = async () => {
     try {
+      console.log("📱 [AUTH] Loading user profile from backend...");
       // Call backend to sync user and get profile
       const response = await api.get("/auth/me");
+      console.log("✅ [AUTH] User profile loaded:", {
+        id: response.data.id,
+        email: response.data.email,
+        displayName: response.data.displayName,
+        hasPhoto: !!response.data.photoUrl,
+      });
       setUser(response.data);
     } catch (error) {
-      console.error("Error loading user profile:", error);
+      console.error("❌ [AUTH] Error loading user profile:", error);
     } finally {
       setLoading(false);
     }
@@ -76,7 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
     try {
       // Create redirect URL for Expo
       const redirectUrl = Linking.createURL('auth/callback');
-      
+
       console.log("📱 Generated Redirect URL:", redirectUrl);
       console.log("👉 Ensure this URL is in Supabase > Authentication > URL Configuration > Redirect URLs");
 
@@ -133,7 +147,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
         if (accessToken && refreshToken) {
           // Set the session manually
-          const { error: sessionError } = await supabase.auth.setSession({
+          const { data: sessionData, error: sessionError } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken,
           });
@@ -143,7 +157,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
             throw sessionError;
           }
 
-          console.log("✅ Session set successfully!");
+          console.log("✅ Session set successfully for user:", sessionData.user?.email);
         } else {
           console.error("❌ No tokens found in callback URL");
           console.log("Full URL:", url);
@@ -163,10 +177,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const signOut = async () => {
     try {
+      console.log("👋 [AUTH] Signing out user:", user?.email);
+
       // Clear Supabase session
       const { error } = await supabase.auth.signOut();
       if (error) {
-        console.error("Error signing out:", error);
+        console.error("❌ [AUTH] Error signing out:", error);
         throw error;
       }
 
@@ -177,9 +193,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
       setUser(null);
       setSession(null);
 
-      console.log("✅ Sign out complete - all data cleared");
+      console.log("✅ [AUTH] Sign out complete - all data cleared");
     } catch (error) {
-      console.error("❌ Error during sign out:", error);
+      console.error("❌ [AUTH] Error during sign out:", error);
       throw error;
     }
   };

@@ -36,12 +36,42 @@ export class SupabaseAuthGuard implements CanActivate {
         throw new UnauthorizedException('Invalid or expired token');
       }
 
+      console.log('🔐 [AUTH] Supabase user authenticated:', {
+        supabaseId: user.id,
+        email: user.email,
+        provider: user.app_metadata?.provider,
+      });
+
+      // Extract Google profile data from user metadata
+      const displayName = user.user_metadata?.full_name
+        || user.user_metadata?.name
+        || user.email?.split('@')[0]
+        || 'User';
+
+      const photoUrl = user.user_metadata?.avatar_url
+        || user.user_metadata?.picture
+        || undefined;
+
+      console.log('👤 [AUTH] Extracted profile data:', {
+        displayName,
+        photoUrl: photoUrl ? 'present' : 'none',
+        providerAccountId: user.user_metadata?.sub || user.id,
+      });
+
       // Sync user with our database
       const localUser = await this.authService.syncSupabaseUser({
         id: user.id,
         email: user.email || '',
         provider: user.app_metadata?.provider || 'google',
         providerAccountId: user.user_metadata?.sub || user.id,
+        displayName,
+        photoUrl,
+      });
+
+      console.log('✅ [AUTH] User synced to local database:', {
+        localUserId: localUser.id,
+        email: localUser.email,
+        displayName: localUser.displayName,
       });
 
       // Attach user info to request object in the same format as JwtStrategy

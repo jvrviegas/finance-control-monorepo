@@ -9,27 +9,41 @@ export class AuthController {
 
   /**
    * Get the current user's profile
-   * Syncs the Supabase user with our local database
+   * The user is already synced by SupabaseAuthGuard
    */
   @Get('me')
   @UseGuards(SupabaseAuthGuard)
   async getProfile(@Req() req: Request) {
-    // req.user is populated by SupabaseAuthGuard
-    const supabaseUser = req.user as any;
+    // req.user is populated by SupabaseAuthGuard with userId and email
+    const authenticatedUser = req.user as any;
 
-    // Sync user with our database
-    const user = await this.authService.syncSupabaseUser({
-      id: supabaseUser.id,
-      email: supabaseUser.email,
-      provider: supabaseUser.provider,
-      providerAccountId: supabaseUser.providerAccountId,
+    console.log('📋 [AUTH CONTROLLER] Fetching user profile for:', {
+      userId: authenticatedUser.userId,
+      email: authenticatedUser.email,
     });
 
-    return {
+    // Fetch the full user profile from database
+    const user = await this.authService.validateUser(authenticatedUser.userId);
+
+    if (!user) {
+      console.error('❌ [AUTH CONTROLLER] User not found in database:', authenticatedUser.userId);
+      throw new Error('User not found');
+    }
+
+    const profile = {
       id: user.id,
       email: user.email,
       displayName: user.displayName,
       photoUrl: user.photoUrl,
     };
+
+    console.log('✅ [AUTH CONTROLLER] Returning user profile:', {
+      id: profile.id,
+      email: profile.email,
+      displayName: profile.displayName,
+      hasPhoto: !!profile.photoUrl,
+    });
+
+    return profile;
   }
 }

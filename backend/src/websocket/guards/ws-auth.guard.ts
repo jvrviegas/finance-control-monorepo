@@ -30,12 +30,24 @@ export class WsAuthGuard implements CanActivate {
         throw new WsException('Invalid or expired token');
       }
 
+      // Extract Google profile data from user metadata
+      const displayName = user.user_metadata?.full_name
+        || user.user_metadata?.name
+        || user.email?.split('@')[0]
+        || 'User';
+
+      const photoUrl = user.user_metadata?.avatar_url
+        || user.user_metadata?.picture
+        || undefined;
+
       // Sync user with our database
       const localUser = await this.authService.syncSupabaseUser({
         id: user.id,
         email: user.email || '',
         provider: user.app_metadata?.provider || 'google',
         providerAccountId: user.user_metadata?.sub || user.id,
+        displayName,
+        photoUrl,
       });
 
       // Attach user info to client
