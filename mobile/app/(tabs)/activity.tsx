@@ -1,38 +1,25 @@
-import React, { useState, useEffect } from 'react';
+import React, { useMemo } from 'react';
 import { View, Text, FlatList, ActivityIndicator, RefreshControl } from 'react-native';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
-import { activityLogApi, ActivityLog } from '../../src/services/api/activityLog';
+import { ActivityLog } from '../../src/services/api/activityLog';
+import { useActivityLog } from '../../src/hooks/useActivityLog';
 
 export default function ActivityScreen() {
   const { currentWorkspace } = useWorkspace();
-  const [activities, setActivities] = useState<ActivityLog[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
+  
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isRefetching,
+    refetch,
+  } = useActivityLog(currentWorkspace?.id);
 
-  useEffect(() => {
-    if (currentWorkspace) {
-      loadActivity();
-    }
-  }, [currentWorkspace]);
-
-  const loadActivity = async () => {
-    if (!currentWorkspace) return;
-    try {
-      setLoading(true);
-      const data = await activityLogApi.getAll(currentWorkspace.id);
-      setActivities(data);
-    } catch (error) {
-      console.error('Error loading activity:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    await loadActivity();
-    setRefreshing(false);
-  };
+  const activities = useMemo(() => {
+    return data?.pages.flatMap((page) => page.data) || [];
+  }, [data]);
 
   const formatAction = (action: string) => {
     return action.split('_').map(word => 
@@ -90,13 +77,19 @@ export default function ActivityScreen() {
     );
   };
 
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
+
   return (
     <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-4 border-b border-systemGray6">
         <Text className="text-2xl font-bold text-label">Activity Feed</Text>
       </View>
 
-      {loading && !refreshing ? (
+      {isLoading && !activities.length ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
@@ -106,7 +99,11 @@ export default function ActivityScreen() {
           keyExtractor={(item) => item.id}
           renderItem={renderActivityItem}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#007AFF" />
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor="#007AFF"
+            />
           }
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-20 px-4">
@@ -115,6 +112,15 @@ export default function ActivityScreen() {
                 Actions like creating transactions will appear here.
               </Text>
             </View>
+          }
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View className="py-4">
+                <ActivityIndicator size="small" color="#007AFF" />
+              </View>
+            ) : null
           }
         />
       )}

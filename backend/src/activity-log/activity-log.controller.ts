@@ -1,4 +1,4 @@
-import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards, Query } from '@nestjs/common';
 import { ActivityLogService } from './activity-log.service';
 import { SupabaseAuthGuard } from '../auth/guards/supabase-auth.guard';
 import {
@@ -6,6 +6,7 @@ import {
   RequireWorkspaceRoles,
 } from '../auth/guards/workspace-access.guard';
 import { WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Controller('workspaces/:workspaceId/activity-log')
 @UseGuards(SupabaseAuthGuard, WorkspaceAccessGuard)
@@ -14,7 +15,10 @@ export class ActivityLogController {
 
   @Get()
   @RequireWorkspaceRoles(WorkspaceRole.OWNER, WorkspaceRole.ADMIN)
-  findAll(@Param('workspaceId') workspaceId: string) {
-    return this.activityLogService.findAllByWorkspace(workspaceId);
+  findAll(
+    @Param('workspaceId') workspaceId: string,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.activityLogService.findAllByWorkspace(workspaceId, paginationDto);
   }
 }

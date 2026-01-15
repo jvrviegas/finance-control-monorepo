@@ -1,11 +1,10 @@
 import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
-import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
 import { useAuth } from '../../src/contexts/AuthContext';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
-import { DashboardStats, workspacesApi } from '../../src/services/api/workspaces';
 import { AccountType } from '../../src/services/api/bankAccounts';
 import { TransactionType } from '../../src/services/api/transactions';
+import { useDashboard } from '../../src/hooks/useWorkspaces';
 
 const ACCOUNT_TYPE_ICONS: Record<AccountType, string> = {
   [AccountType.CHECKING]: '🏦',
@@ -18,44 +17,16 @@ const ACCOUNT_TYPE_ICONS: Record<AccountType, string> = {
 
 export default function DashboardScreen() {
   const router = useRouter();
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { isAuthenticated } = useAuth();
   const { currentWorkspace } = useWorkspace();
-  const [stats, setStats] = useState<DashboardStats | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const loadDashboard = async () => {
-    if (!isAuthenticated || !currentWorkspace) {
-      setLoading(false);
-      return;
-    }
-
-    try {
-      setError(null);
-      const data = await workspacesApi.getDashboard(currentWorkspace.id);
-      setStats(data);
-    } catch (err: any) {
-      setError(err.message || 'Failed to load dashboard');
-      console.error('Error loading dashboard:', err);
-    } finally {
-      setLoading(false);
-      setRefreshing(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!authLoading && isAuthenticated && currentWorkspace) {
-      loadDashboard();
-    } else if (!authLoading) {
-      setLoading(false);
-    }
-  }, [authLoading, isAuthenticated, currentWorkspace]);
-
-  const handleRefresh = () => {
-    setRefreshing(true);
-    loadDashboard();
-  };
+  
+  const { 
+    data: stats, 
+    isLoading, 
+    isRefetching, 
+    refetch, 
+    error 
+  } = useDashboard(currentWorkspace?.id);
 
   const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -64,7 +35,7 @@ export default function DashboardScreen() {
     }).format(amount);
   };
 
-  if (loading) {
+  if (isLoading && !stats) {
     return (
       <View className="flex-1 justify-center items-center bg-gray-50">
         <ActivityIndicator size="large" color="#007AFF" />
@@ -76,10 +47,10 @@ export default function DashboardScreen() {
     return (
       <View className="flex-1 justify-center items-center bg-gray-50 px-8">
         <Text className="text-xl font-bold text-gray-900 mb-2">Error</Text>
-        <Text className="text-gray-500 text-center mb-6">{error}</Text>
+        <Text className="text-gray-500 text-center mb-6">{(error as any).message || 'Failed to load dashboard'}</Text>
         <TouchableOpacity
           className="bg-blue-500 px-6 py-3 rounded-full"
-          onPress={loadDashboard}
+          onPress={() => refetch()}
         >
           <Text className="text-white font-semibold">Retry</Text>
         </TouchableOpacity>
@@ -103,7 +74,7 @@ export default function DashboardScreen() {
 
       <ScrollView
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor="#007AFF" />
+          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#007AFF" />
         }
         contentContainerStyle={{ paddingBottom: 24 }}
       >
@@ -131,7 +102,6 @@ export default function DashboardScreen() {
           <View className="flex-row items-center justify-between px-4 mb-3">
             <Text className="text-lg font-bold text-gray-900">Accounts</Text>
             <TouchableOpacity onPress={() => router.push('/(tabs)/settings')}>
-              {/* TODO: Add a dedicated accounts list screen if needed, currently reusing Settings flow or maybe just list all here */}
               <Text className="text-blue-500 text-sm">See All</Text>
             </TouchableOpacity>
           </View>
@@ -150,7 +120,7 @@ export default function DashboardScreen() {
               </TouchableOpacity>
             ))}
             {stats.accounts.length === 0 && (
-              <Text className="text-gray-500 italic">No accounts yet</Text>
+              <Text className="text-gray-500 italic px-4">No accounts yet</Text>
             )}
           </ScrollView>
         </View>
@@ -199,6 +169,7 @@ export default function DashboardScreen() {
             {stats.recentTransactions.map((t, index) => (
               <TouchableOpacity
                 key={t.id}
+                onPress={() => { /* Navigate to detail */ }}
                 className={`p-4 flex-row items-center justify-between ${index !== stats.recentTransactions.length - 1 ? 'border-b border-gray-100' : ''}`}
               >
                 <View className="flex-1 mr-4">

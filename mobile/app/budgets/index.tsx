@@ -1,53 +1,32 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Alert } from 'react-native';
+import React from 'react';
+import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
-import { Budget, budgetsApi } from '../../src/services/api/budgets';
-import { Card } from '../../src/components';
+import { Budget } from '../../src/services/api/budgets';
 import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
+import { useBudgets } from '../../src/hooks/useBudgets';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function BudgetsScreen() {
   const { currentWorkspace } = useWorkspace();
-  const [budgets, setBudgets] = useState<Budget[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const router = useRouter();
 
-  useEffect(() => {
-    if (currentWorkspace) {
-      loadBudgets();
-    }
-  }, [currentWorkspace]);
+  const { data: budgets = [], isLoading, isRefetching, refetch } = useBudgets(currentWorkspace?.id);
 
   // Real-time updates
   useRealtimeUpdates({
     resourceType: 'budget',
-    onCreated: (budget) => {
-      console.log('📡 New budget created:', budget.name);
-      setBudgets((prev) => [...prev, budget]);
+    onCreated: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets', currentWorkspace?.id] });
     },
-    onUpdated: (budget) => {
-      console.log('📡 Budget updated:', budget.name);
-      setBudgets((prev) => prev.map((b) => (b.id === budget.id ? budget : b)));
+    onUpdated: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets', currentWorkspace?.id] });
     },
-    onDeleted: (data) => {
-      console.log('📡 Budget deleted:', data.id);
-      setBudgets((prev) => prev.filter((b) => b.id !== data.id));
+    onDeleted: () => {
+      queryClient.invalidateQueries({ queryKey: ['budgets', currentWorkspace?.id] });
     },
   });
-
-  const loadBudgets = async () => {
-    if (!currentWorkspace) return;
-    try {
-      setLoading(true);
-      const data = await budgetsApi.getAll(currentWorkspace.id);
-      setBudgets(data);
-    } catch (error) {
-      console.error('Error loading budgets:', error);
-      Alert.alert('Error', 'Failed to load budgets');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const renderBudgetItem = ({ item }: { item: Budget }) => {
     const percentage = Math.min(Math.round((item.spent / item.amount) * 100), 100);
@@ -57,7 +36,7 @@ export default function BudgetsScreen() {
     return (
       <TouchableOpacity
         onPress={() => router.push(`/budgets/form?id=${item.id}`)}
-        className="px-4 py-4 border-b border-systemGray6"
+        className="px-4 py-4 border-b border-systemGray6 bg-white"
       >
         <View className="flex-row justify-between items-center mb-2">
           <View className="flex-row items-center flex-1">
@@ -74,9 +53,9 @@ export default function BudgetsScreen() {
           </View>
           <View className="items-end">
             <Text className={`text-lg font-bold ${isOver ? 'text-systemRed' : 'text-label'}`}>
-              ${item.spent.toLocaleString()}
+              ${Number(item.spent).toLocaleString()}
             </Text>
-            <Text className="text-xs text-secondaryLabel">of ${item.amount.toLocaleString()}</Text>
+            <Text className="text-xs text-secondaryLabel">of ${Number(item.amount).toLocaleString()}</Text>
           </View>
         </View>
 
@@ -121,7 +100,7 @@ export default function BudgetsScreen() {
         </View>
       </View>
 
-      {loading ? (
+      {isLoading && !budgets.length ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
@@ -130,14 +109,19 @@ export default function BudgetsScreen() {
           data={budgets}
           keyExtractor={(item) => item.id}
           renderItem={renderBudgetItem}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor="#007AFF"
+            />
+          }
           ListEmptyComponent={
             <View className="px-4 py-10 items-center">
               <Text className="text-secondaryLabel">No budgets found</Text>
-              <Text className="text-systemBlue mt-2" onPress={loadBudgets}>Tap to retry</Text>
+              <Text className="text-systemBlue mt-2" onPress={() => refetch()}>Tap to retry</Text>
             </View>
           }
-          onRefresh={loadBudgets}
-          refreshing={loading}
         />
       )}
     </View>

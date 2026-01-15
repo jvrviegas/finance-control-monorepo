@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   UseGuards,
+  Query,
 } from '@nestjs/common';
 import { TransactionsService } from './transactions.service';
 import { CreateTransactionDto } from './dto/create-transaction.dto';
@@ -18,6 +19,7 @@ import {
 } from '../auth/guards/workspace-access.guard';
 import { WorkspaceRole } from '../workspace-members/entities/workspace-member.entity';
 import { CurrentUser } from '../auth/decorators/current-user.decorator';
+import { PaginationDto } from '../common/dto/pagination.dto';
 
 @Controller('workspaces/:workspaceId/transactions')
 @UseGuards(SupabaseAuthGuard, WorkspaceAccessGuard)
@@ -39,8 +41,11 @@ export class TransactionsController {
   }
 
   @Get()
-  findAll(@Param('workspaceId') workspaceId: string) {
-    return this.transactionsService.findAll(workspaceId);
+  findAll(
+    @Param('workspaceId') workspaceId: string,
+    @Query() paginationDto: PaginationDto,
+  ) {
+    return this.transactionsService.findAll(workspaceId, paginationDto);
   }
 
   @Get(':id')

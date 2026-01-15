@@ -1,4 +1,5 @@
 import api from './index';
+import { PaginatedResponse, PaginationParams } from './types';
 
 export interface ActivityLog {
   id: string;
@@ -18,10 +19,13 @@ export interface ActivityLog {
 
 export const activityLogApi = {
   /**
-   * Get activity logs for a workspace
+   * Get activity logs for a workspace (paginated)
    */
-  getAll: async (workspaceId: string): Promise<ActivityLog[]> => {
-    const response = await api.get(`/workspaces/${workspaceId}/activity-log`);
+  getAll: async (
+    workspaceId: string,
+    params?: PaginationParams,
+  ): Promise<PaginatedResponse<ActivityLog>> => {
+    const response = await api.get(`/workspaces/${workspaceId}/activity-log`, { params });
     return response.data;
   },
 };

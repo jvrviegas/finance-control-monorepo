@@ -26,8 +26,10 @@
 -   **Language:** TypeScript
 -   **Navigation:** Expo Router (`expo-router`)
 -   **Styling:** NativeWind (Tailwind CSS) + iOS System Colors
--   **State Management:** React Context (Auth) + *Planned: React Query*
--   **HTTP Client:** Axios
+- **State Management:** React Context (Auth) + TanStack Query (React Query)
+- **HTTP Client:** Axios
+- **Performance:** Pagination and Caching implemented for lists.
+
 
 ## 3. Development Conventions
 

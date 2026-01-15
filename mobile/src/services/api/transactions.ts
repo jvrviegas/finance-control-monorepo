@@ -2,6 +2,7 @@ import api from './index';
 import { Category } from './categories';
 import { BankAccount } from './bankAccounts';
 import { Budget } from './budgets';
+import { PaginatedResponse, PaginationParams } from './types';
 
 export enum TransactionType {
   INCOME = 'income',
@@ -55,10 +56,13 @@ export interface UpdateTransactionDto extends Partial<CreateTransactionDto> {}
 
 export const transactionsApi = {
   /**
-   * Get all transactions for a workspace
+   * Get all transactions for a workspace (paginated)
    */
-  getAll: async (workspaceId: string): Promise<Transaction[]> => {
-    const response = await api.get(`/workspaces/${workspaceId}/transactions`);
+  getAll: async (
+    workspaceId: string,
+    params?: PaginationParams,
+  ): Promise<PaginatedResponse<Transaction>> => {
+    const response = await api.get(`/workspaces/${workspaceId}/transactions`, { params });
     return response.data;
   },
 

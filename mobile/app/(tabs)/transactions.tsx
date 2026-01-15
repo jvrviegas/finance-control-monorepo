@@ -1,53 +1,46 @@
-import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, SectionList } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, TouchableOpacity, ActivityIndicator, SectionList, RefreshControl } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
-import { Transaction, transactionsApi, TransactionType } from '../../src/services/api/transactions';
+import { Transaction, TransactionType } from '../../src/services/api/transactions';
 import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
+import { useTransactions } from '../../src/hooks/useTransactions';
+import { useQueryClient } from '@tanstack/react-query';
 
 export default function TransactionsScreen() {
   const { currentWorkspace } = useWorkspace();
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
-  const [loading, setLoading] = useState(true);
+  const queryClient = useQueryClient();
   const router = useRouter();
 
-  useEffect(() => {
-    if (currentWorkspace) {
-      loadTransactions();
-    }
-  }, [currentWorkspace]);
+  const {
+    data,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+    isLoading,
+    isRefetching,
+    refetch,
+  } = useTransactions(currentWorkspace?.id);
 
   // Real-time updates
   useRealtimeUpdates({
     resourceType: 'transaction',
-    onCreated: (transaction) => {
-      console.log('📡 New transaction created:', transaction.description);
-      setTransactions((prev) => [transaction, ...prev]);
+    onCreated: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions', currentWorkspace?.id] });
     },
-    onUpdated: (transaction) => {
-      console.log('📡 Transaction updated:', transaction.description);
-      setTransactions((prev) => prev.map((t) => (t.id === transaction.id ? transaction : t)));
+    onUpdated: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions', currentWorkspace?.id] });
     },
-    onDeleted: (data) => {
-      console.log('📡 Transaction deleted:', data.id);
-      setTransactions((prev) => prev.filter((t) => t.id !== data.id));
+    onDeleted: () => {
+      queryClient.invalidateQueries({ queryKey: ['transactions', currentWorkspace?.id] });
     },
   });
 
-  const loadTransactions = async () => {
-    if (!currentWorkspace) return;
-    try {
-      setLoading(true);
-      const data = await transactionsApi.getAll(currentWorkspace.id);
-      setTransactions(data);
-    } catch (error) {
-      console.error('Error loading transactions:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const transactions = useMemo(() => {
+    return data?.pages.flatMap((page) => page.data) || [];
+  }, [data]);
 
-  const groupTransactionsByDate = (transactions: Transaction[]) => {
+  const sections = useMemo(() => {
     const groups: { title: string; data: Transaction[] }[] = [];
     
     transactions.forEach(transaction => {
@@ -66,7 +59,7 @@ export default function TransactionsScreen() {
     });
     
     return groups;
-  };
+  }, [transactions]);
 
   const getTransactionIcon = (type: TransactionType) => {
     switch (type) {
@@ -113,19 +106,25 @@ export default function TransactionsScreen() {
     );
   };
 
+  const handleLoadMore = () => {
+    if (hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  };
+
   return (
     <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-4 border-b border-systemGray6 flex-row items-center justify-between">
         <Text className="text-2xl font-bold text-label">Transactions</Text>
       </View>
 
-      {loading ? (
+      {isLoading && !transactions.length ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator size="large" color="#007AFF" />
         </View>
       ) : (
         <SectionList
-          sections={groupTransactionsByDate(transactions)}
+          sections={sections}
           keyExtractor={(item) => item.id}
           renderItem={renderTransactionItem}
           renderSectionHeader={({ section: { title } }) => (
@@ -138,13 +137,27 @@ export default function TransactionsScreen() {
           ListEmptyComponent={
             <View className="flex-1 items-center justify-center py-20">
               <Text className="text-secondaryLabel text-lg">No transactions yet</Text>
-              <Text className="text-systemBlue mt-2" onPress={loadTransactions}>
+              <Text className="text-systemBlue mt-2" onPress={() => refetch()}>
                 Tap to refresh
               </Text>
             </View>
           }
-          onRefresh={loadTransactions}
-          refreshing={loading}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefetching}
+              onRefresh={refetch}
+              tintColor="#007AFF"
+            />
+          }
+          onEndReached={handleLoadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={
+            isFetchingNextPage ? (
+              <View className="py-4">
+                <ActivityIndicator size="small" color="#007AFF" />
+              </View>
+            ) : null
+          }
         />
       )}
     </View>
