@@ -69,7 +69,9 @@ export default function MembersScreen() {
         }
       );
     } else {
-      const buttons = [{ text: 'Cancel', style: 'cancel' as const }];
+      const buttons: { text: string; onPress?: () => void; style?: 'default' | 'cancel' | 'destructive' }[] = [
+        { text: 'Cancel', style: 'cancel' }
+      ];
 
       if (canChangeRoles) {
         buttons.push({ text: 'Change Role', onPress: () => promptRoleChange(member) });
@@ -79,7 +81,7 @@ export default function MembersScreen() {
         buttons.push({
           text: 'Remove Member',
           onPress: () => confirmRemove(member),
-          style: 'destructive' as const
+          style: 'destructive'
         });
       }
 

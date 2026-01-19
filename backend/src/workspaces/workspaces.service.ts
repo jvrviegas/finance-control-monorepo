@@ -78,7 +78,7 @@ export class WorkspacesService {
     const [accounts, budgets, transactions] = await Promise.all([
       this.bankAccountsService.findAll(workspaceId),
       this.budgetsService.findAll(workspaceId),
-      this.transactionsService.findAll(workspaceId),
+      this.transactionsService.findAllPlain(workspaceId),
     ]);
 
     const totalBalance = accounts.reduce((sum, acc) => sum + Number(acc.balance), 0);

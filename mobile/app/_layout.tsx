@@ -7,7 +7,30 @@ import { WebSocketProvider } from '../src/contexts/WebSocketContext';
 import '../global.css';
 
 function RootLayoutNav() {
-// ... (RootLayoutNav content remains the same)
+  const { isAuthenticated, loading } = useAuth();
+  const segments = useSegments();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (loading) return;
+
+    const inAuthGroup = segments[0] === '(auth)';
+    const isInvitation = segments[0] === 'invitations';
+
+    if (!isAuthenticated && !inAuthGroup && !isInvitation) {
+      // Redirect to login if not authenticated
+      router.replace('/login');
+    } else if (isAuthenticated && inAuthGroup) {
+      // Redirect to tabs if authenticated
+      router.replace('/(tabs)');
+    }
+  }, [isAuthenticated, loading, segments]);
+
+  return (
+    <SafeAreaView style={{ flex: 1 }} edges={['top']}>
+      <Slot />
+    </SafeAreaView>
+  );
 }
 
 export default function RootLayout() {

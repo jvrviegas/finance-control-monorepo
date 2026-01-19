@@ -4,7 +4,7 @@ import { TouchableOpacity, Text, ActivityIndicator, ViewStyle } from 'react-nati
 interface ButtonProps {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'secondary' | 'destructive';
+  variant?: 'primary' | 'secondary' | 'destructive' | 'outline' | 'ghost';
   size?: 'small' | 'medium' | 'large';
   loading?: boolean;
   disabled?: boolean;
@@ -24,6 +24,8 @@ export const Button: React.FC<ButtonProps> = ({
     primary: 'bg-systemBlue active:bg-blue-700',
     secondary: 'bg-systemGray5 active:bg-systemGray4',
     destructive: 'bg-systemRed active:bg-red-700',
+    outline: 'bg-transparent border border-systemBlue active:bg-blue-50',
+    ghost: 'bg-transparent active:bg-systemGray6',
   };
 
   const sizeClasses = {
@@ -36,6 +38,8 @@ export const Button: React.FC<ButtonProps> = ({
     primary: 'text-white',
     secondary: 'text-systemBlue',
     destructive: 'text-white',
+    outline: 'text-systemBlue',
+    ghost: 'text-systemBlue',
   };
 
   const textSizeClasses = {
