@@ -18,6 +18,7 @@ import { CreateBudgetLineItemDto } from './dto/create-budget-line-item.dto';
 import { UpdateBudgetLineItemDto } from './dto/update-budget-line-item.dto';
 import { CreatePlannedIncomeDto } from './dto/create-planned-income.dto';
 import { UpdatePlannedIncomeDto } from './dto/update-planned-income.dto';
+import { ImportPlanDto } from './dto/import-plan.dto';
 import { SupabaseAuthGuard } from '../auth/guards/supabase-auth.guard';
 import {
   WorkspaceAccessGuard,
@@ -127,6 +128,34 @@ export class MonthlyPlansController {
     @Param('id') planId: string,
   ) {
     return this.monthlyPlansService.populateFromRecurring(workspaceId, planId);
+  }
+
+  @Post(':id/import-preview')
+  @RequireWorkspaceRoles(
+    WorkspaceRole.OWNER,
+    WorkspaceRole.ADMIN,
+    WorkspaceRole.EDITOR,
+  )
+  getImportPreview(
+    @Param('workspaceId') workspaceId: string,
+    @Param('id') planId: string,
+    @Body() options: ImportPlanDto,
+  ) {
+    return this.monthlyPlansService.getImportPreview(workspaceId, planId, options);
+  }
+
+  @Post(':id/import')
+  @RequireWorkspaceRoles(
+    WorkspaceRole.OWNER,
+    WorkspaceRole.ADMIN,
+    WorkspaceRole.EDITOR,
+  )
+  importPlan(
+    @Param('workspaceId') workspaceId: string,
+    @Param('id') planId: string,
+    @Body() options: ImportPlanDto,
+  ) {
+    return this.monthlyPlansService.importPlan(workspaceId, planId, options);
   }
 
   // ==================== Planned Budgets ====================

@@ -6,6 +6,8 @@ import { MonthlyPlan } from './entities/monthly-plan.entity';
 import { PlannedBudget } from './entities/planned-budget.entity';
 import { BudgetLineItem } from './entities/budget-line-item.entity';
 import { PlannedIncome } from './entities/planned-income.entity';
+import { Budget } from '../budgets/entities/budget.entity';
+import { Transaction } from '../transactions/entities/transaction.entity';
 import { AuthModule } from '../auth/auth.module';
 import { WorkspaceMembersModule } from '../workspace-members/workspace-members.module';
 import { WebsocketModule } from '../websocket/websocket.module';
@@ -18,6 +20,8 @@ import { RecurringTransactionsModule } from '../recurring-transactions/recurring
       PlannedBudget,
       BudgetLineItem,
       PlannedIncome,
+      Budget,
+      Transaction,
     ]),
     AuthModule,
     WorkspaceMembersModule,

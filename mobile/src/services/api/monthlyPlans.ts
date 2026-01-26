@@ -138,6 +138,20 @@ export interface UpdatePlannedIncomeDto {
   sortOrder?: number;
 }
 
+export interface ImportPlanOptions {
+  createSubBudgets?: boolean;
+  createPendingTransactions?: boolean;
+  defaultAccountId?: string;
+}
+
+export interface ImportPreview {
+  budgetsToCreate: number;
+  subBudgetsToCreate: number;
+  transactionsToCreate: number;
+  totalBudgetAmount: number;
+  totalIncomeAmount: number;
+}
+
 export const monthlyPlansApi = {
   // Monthly Plans
   getAll: async (workspaceId: string): Promise<MonthlyPlan[]> => {
@@ -327,5 +341,30 @@ export const monthlyPlansApi = {
     await api.delete(
       `/workspaces/${workspaceId}/monthly-plans/${planId}/incomes/${incomeId}`,
     );
+  },
+
+  // Import
+  getImportPreview: async (
+    workspaceId: string,
+    planId: string,
+    options: ImportPlanOptions,
+  ): Promise<ImportPreview> => {
+    const response = await api.post(
+      `/workspaces/${workspaceId}/monthly-plans/${planId}/import-preview`,
+      options,
+    );
+    return response.data;
+  },
+
+  importPlan: async (
+    workspaceId: string,
+    planId: string,
+    options: ImportPlanOptions,
+  ): Promise<MonthlyPlan> => {
+    const response = await api.post(
+      `/workspaces/${workspaceId}/monthly-plans/${planId}/import`,
+      options,
+    );
+    return response.data;
   },
 };

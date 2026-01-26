@@ -24,6 +24,9 @@ import { UpdatePlannedIncomeDto } from './dto/update-planned-income.dto';
 import { WorkspaceGateway } from '../websocket/websocket.gateway';
 import { RecurringTransactionsService } from '../recurring-transactions/recurring-transactions.service';
 import { RecurringTransactionType } from '../recurring-transactions/entities/recurring-transaction.entity';
+import { ImportPlanDto, ImportPreview } from './dto/import-plan.dto';
+import { Budget, BudgetPeriod } from '../budgets/entities/budget.entity';
+import { Transaction, TransactionType, TransactionStatus } from '../transactions/entities/transaction.entity';
 
 @Injectable()
 export class MonthlyPlansService {
@@ -36,6 +39,10 @@ export class MonthlyPlansService {
     private readonly budgetLineItemRepository: Repository<BudgetLineItem>,
     @InjectRepository(PlannedIncome)
     private readonly plannedIncomeRepository: Repository<PlannedIncome>,
+    @InjectRepository(Budget)
+    private readonly budgetRepository: Repository<Budget>,
+    @InjectRepository(Transaction)
+    private readonly transactionRepository: Repository<Transaction>,
     private readonly workspaceGateway: WorkspaceGateway,
     private readonly recurringTransactionsService: RecurringTransactionsService,
   ) {}
@@ -681,5 +688,224 @@ export class MonthlyPlansService {
       budgetedPercentage,
       status: plan.status,
     };
+  }
+
+  // ==================== Import Functionality ====================
+
+  async getImportPreview(
+    workspaceId: string,
+    planId: string,
+    options: ImportPlanDto,
+  ): Promise<ImportPreview> {
+    const plan = await this.findPlanById(workspaceId, planId);
+
+    const budgetsToCreate = plan.plannedBudgets?.length || 0;
+
+    let subBudgetsToCreate = 0;
+    if (options.createSubBudgets) {
+      for (const budget of plan.plannedBudgets || []) {
+        subBudgetsToCreate += budget.lineItems?.length || 0;
+      }
+    }
+
+    let transactionsToCreate = 0;
+    if (options.createPendingTransactions) {
+      // Count line items with recurring transactions
+      for (const budget of plan.plannedBudgets || []) {
+        for (const item of budget.lineItems || []) {
+          if (item.recurringTransactionId) {
+            transactionsToCreate++;
+          }
+        }
+      }
+      // Count planned incomes with recurring transactions
+      for (const income of plan.plannedIncomes || []) {
+        if (income.recurringTransactionId) {
+          transactionsToCreate++;
+        }
+      }
+    }
+
+    const totalBudgetAmount = plan.plannedBudgets?.reduce(
+      (sum, b) => sum + Number(b.amount),
+      0,
+    ) || 0;
+
+    const totalIncomeAmount = plan.plannedIncomes?.reduce(
+      (sum, i) => sum + Number(i.amount),
+      0,
+    ) || 0;
+
+    return {
+      budgetsToCreate,
+      subBudgetsToCreate,
+      transactionsToCreate,
+      totalBudgetAmount,
+      totalIncomeAmount,
+    };
+  }
+
+  async importPlan(
+    workspaceId: string,
+    planId: string,
+    options: ImportPlanDto,
+  ): Promise<MonthlyPlan> {
+    const plan = await this.findPlanById(workspaceId, planId);
+
+    if (plan.status === MonthlyPlanStatus.IMPORTED) {
+      throw new BadRequestException('Plan has already been imported');
+    }
+
+    // Calculate start and end dates for the month
+    const startDate = new Date(plan.year, plan.month - 1, 1);
+    const endDate = new Date(plan.year, plan.month, 0); // Last day of month
+
+    // Create budgets
+    for (const plannedBudget of plan.plannedBudgets || []) {
+      const budget = this.budgetRepository.create({
+        workspaceId,
+        name: plannedBudget.name,
+        amount: plannedBudget.amount,
+        spent: 0,
+        period: BudgetPeriod.MONTHLY,
+        startDate,
+        endDate,
+        active: true,
+        icon: plannedBudget.icon,
+        color: plannedBudget.color,
+        categoryId: plannedBudget.categoryId,
+        sourcePlannedBudgetId: plannedBudget.id,
+        weeklyAmount: plannedBudget.weeklyBreakdown
+          ? Number(plannedBudget.amount) / plannedBudget.weeksInMonth
+          : null,
+        weeksInPeriod: plannedBudget.weeklyBreakdown
+          ? plannedBudget.weeksInMonth
+          : null,
+      });
+
+      const savedBudget = await this.budgetRepository.save(budget);
+
+      this.workspaceGateway.emitResourceUpdate(
+        workspaceId,
+        'budget',
+        'created',
+        savedBudget,
+      );
+
+      // Create sub-budgets from line items if requested
+      if (options.createSubBudgets && plannedBudget.lineItems?.length) {
+        for (const item of plannedBudget.lineItems) {
+          const subBudget = this.budgetRepository.create({
+            workspaceId,
+            name: item.name,
+            amount: item.amount,
+            spent: 0,
+            period: BudgetPeriod.MONTHLY,
+            startDate,
+            endDate,
+            active: true,
+            color: plannedBudget.color,
+            categoryId: plannedBudget.categoryId,
+            parentBudgetId: savedBudget.id,
+          });
+
+          const savedSubBudget = await this.budgetRepository.save(subBudget);
+
+          this.workspaceGateway.emitResourceUpdate(
+            workspaceId,
+            'budget',
+            'created',
+            savedSubBudget,
+          );
+        }
+      }
+
+      // Create pending transactions from line items if requested
+      if (options.createPendingTransactions && options.defaultAccountId) {
+        for (const item of plannedBudget.lineItems || []) {
+          if (item.recurringTransactionId) {
+            const recurring = await this.recurringTransactionsService.findOne(
+              workspaceId,
+              item.recurringTransactionId,
+            );
+
+            const transactionDate = new Date(plan.year, plan.month - 1, recurring.dayOfMonth || 1);
+
+            const transaction = this.transactionRepository.create({
+              workspaceId,
+              accountId: recurring.defaultAccountId || options.defaultAccountId,
+              description: item.name,
+              amount: item.amount,
+              type: TransactionType.EXPENSE,
+              date: transactionDate,
+              status: TransactionStatus.PENDING,
+              categoryId: recurring.categoryId,
+              budgetId: savedBudget.id,
+              recurringTransactionId: item.recurringTransactionId,
+              isAutoGenerated: true,
+            });
+
+            const savedTransaction = await this.transactionRepository.save(transaction);
+
+            this.workspaceGateway.emitResourceUpdate(
+              workspaceId,
+              'transaction',
+              'created',
+              savedTransaction,
+            );
+          }
+        }
+      }
+    }
+
+    // Create pending transactions for planned incomes if requested
+    if (options.createPendingTransactions && options.defaultAccountId) {
+      for (const income of plan.plannedIncomes || []) {
+        if (income.recurringTransactionId) {
+          const transactionDate = new Date(
+            plan.year,
+            plan.month - 1,
+            income.expectedDayOfMonth || 1,
+          );
+
+          const transaction = this.transactionRepository.create({
+            workspaceId,
+            accountId: options.defaultAccountId,
+            description: income.name,
+            amount: income.amount,
+            type: TransactionType.INCOME,
+            date: transactionDate,
+            status: TransactionStatus.PENDING,
+            recurringTransactionId: income.recurringTransactionId,
+            isAutoGenerated: true,
+          });
+
+          const savedTransaction = await this.transactionRepository.save(transaction);
+
+          this.workspaceGateway.emitResourceUpdate(
+            workspaceId,
+            'transaction',
+            'created',
+            savedTransaction,
+          );
+        }
+      }
+    }
+
+    // Update plan status
+    plan.status = MonthlyPlanStatus.IMPORTED;
+    plan.importedAt = new Date();
+    await this.monthlyPlanRepository.save(plan);
+
+    const updated = await this.findPlanById(workspaceId, planId);
+
+    this.workspaceGateway.emitResourceUpdate(
+      workspaceId,
+      'monthly_plan',
+      'updated',
+      updated,
+    );
+
+    return updated;
   }
 }

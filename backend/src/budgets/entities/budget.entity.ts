@@ -1,7 +1,8 @@
-import { Entity, Column, ManyToOne, JoinColumn } from 'typeorm';
+import { Entity, Column, ManyToOne, JoinColumn, OneToMany } from 'typeorm';
 import { BaseEntity } from '../../common/entities/base.entity';
 import { Workspace } from '../../workspaces/entities/workspace.entity';
 import { Category } from '../../categories/entities/category.entity';
+import { PlannedBudget } from '../../monthly-plans/entities/planned-budget.entity';
 
 export enum BudgetPeriod {
   WEEKLY = 'weekly',
@@ -53,8 +54,37 @@ export class Budget extends BaseEntity {
   active: boolean;
 
   @Column({ nullable: true })
-  icon: string;
+  icon: string | null;
 
   @Column({ nullable: true })
-  color: string;
+  color: string | null;
+
+  // Sub-budget support
+  @Column({ name: 'parent_budget_id', type: 'uuid', nullable: true })
+  parentBudgetId: string | null;
+
+  @ManyToOne(() => Budget, (budget) => budget.children, {
+    nullable: true,
+    onDelete: 'CASCADE',
+  })
+  @JoinColumn({ name: 'parent_budget_id' })
+  parent: Budget | null;
+
+  @OneToMany(() => Budget, (budget) => budget.parent)
+  children: Budget[];
+
+  // Weekly tracking
+  @Column({ name: 'weekly_amount', type: 'decimal', precision: 15, scale: 2, nullable: true })
+  weeklyAmount: number | null;
+
+  @Column({ name: 'weeks_in_period', type: 'int', nullable: true })
+  weeksInPeriod: number | null;
+
+  // Link to planning
+  @Column({ name: 'source_planned_budget_id', type: 'uuid', nullable: true })
+  sourcePlannedBudgetId: string | null;
+
+  @ManyToOne(() => PlannedBudget, { nullable: true, onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'source_planned_budget_id' })
+  sourcePlannedBudget: PlannedBudget | null;
 }
