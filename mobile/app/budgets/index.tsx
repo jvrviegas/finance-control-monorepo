@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { Budget } from '../../src/services/api/budgets';
 import { useRealtimeUpdates } from '../../src/hooks/useRealtimeUpdates';
@@ -11,6 +11,15 @@ export default function BudgetsScreen() {
   const { currentWorkspace } = useWorkspace();
   const queryClient = useQueryClient();
   const router = useRouter();
+  const { from } = useLocalSearchParams<{ from?: string }>();
+
+  const handleBack = () => {
+    if (from === 'settings') {
+      router.replace('/(tabs)/settings');
+    } else {
+      router.replace('/(tabs)');
+    }
+  };
 
   const { data: budgets = [], isLoading, isRefetching, refetch } = useBudgets(currentWorkspace?.id);
 
@@ -80,7 +89,7 @@ export default function BudgetsScreen() {
   return (
     <View className="flex-1 bg-systemBackground">
       <View className="px-4 py-6 border-b border-systemGray6 flex-row items-center justify-between">
-        <TouchableOpacity onPress={() => router.replace('/(tabs)/settings')}>
+        <TouchableOpacity onPress={handleBack}>
           <Text className="text-systemBlue text-lg">Back</Text>
         </TouchableOpacity>
         <Text className="text-2xl font-bold text-label">Budgets</Text>

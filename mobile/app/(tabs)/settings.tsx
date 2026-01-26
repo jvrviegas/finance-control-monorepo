@@ -54,7 +54,7 @@ export default function SettingsScreen() {
               <Text className="text-xs font-semibold text-systemGray uppercase px-1 mb-2">Workspace Management</Text>
               <View className="bg-systemBackground border-t border-systemGray6">
                 <SettingRow title="Categories" color="#34C759" onPress={() => router.push('/categories')} />
-                <SettingRow title="Budgets" color="#FF9500" onPress={() => router.push('/budgets')} />
+                <SettingRow title="Budgets" color="#FF9500" onPress={() => router.push('/budgets?from=settings')} />
                 <SettingRow title="Transfer Funds" color="#5856D6" onPress={() => router.push('/transfers/new')} />
                 {(currentUserRole === WorkspaceRole.OWNER || currentUserRole === WorkspaceRole.ADMIN) && (
                   <SettingRow title="Members" color="#8E8E93" onPress={() => router.push('/workspaces/members')} />

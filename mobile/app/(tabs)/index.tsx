@@ -129,7 +129,7 @@ export default function DashboardScreen() {
         <View className="mb-6">
           <View className="flex-row items-center justify-between px-4 mb-3">
             <Text className="text-lg font-bold text-gray-900">Budgets</Text>
-            <TouchableOpacity onPress={() => router.push('/budgets')}>
+            <TouchableOpacity onPress={() => router.push('/budgets?from=home')}>
               <Text className="text-blue-500 text-sm">See All</Text>
             </TouchableOpacity>
           </View>
