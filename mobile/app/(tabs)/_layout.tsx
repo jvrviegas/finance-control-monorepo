@@ -1,5 +1,73 @@
 import { Tabs, useRouter } from 'expo-router';
-import { View, Text, TouchableOpacity } from 'react-native';
+import { View, Text, Pressable } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+import { haptics } from '../../src/utils/haptics';
+
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+function FABButton({ onPress }: { onPress: () => void }) {
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.9, { damping: 15, stiffness: 400 });
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1, { damping: 15, stiffness: 400 });
+  };
+
+  const handlePress = () => {
+    haptics.medium();
+    onPress();
+  };
+
+  return (
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+        position: 'relative',
+      }}
+    >
+      <AnimatedPressable
+        onPress={handlePress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={[
+          {
+            position: 'absolute',
+            bottom: 20,
+            width: 60,
+            height: 60,
+            borderRadius: 30,
+            backgroundColor: '#007AFF',
+            justifyContent: 'center',
+            alignItems: 'center',
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 3 },
+            shadowOpacity: 0.27,
+            shadowRadius: 4.65,
+            elevation: 6,
+            borderWidth: 3,
+            borderColor: '#FFFFFF',
+          },
+          animatedStyle,
+        ]}
+      >
+        <Text style={{ color: 'white', fontSize: 32, fontWeight: '300' }}>+</Text>
+      </AnimatedPressable>
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const router = useRouter();
@@ -21,6 +89,11 @@ export default function TabsLayout() {
         tabBarLabelStyle: {
           fontSize: 10,
           fontWeight: '500',
+        },
+      }}
+      screenListeners={{
+        tabPress: () => {
+          haptics.selection();
         },
       }}
     >
@@ -47,50 +120,19 @@ export default function TabsLayout() {
           ),
         }}
       />
-      
+
       <Tabs.Screen
         name="add"
         options={{
           title: '',
           tabBarIcon: () => null,
-          tabBarButton: (props) => (
-            <View
-              style={{
-                flex: 1,
-                justifyContent: 'center',
-                alignItems: 'center',
-                position: 'relative',
-              }}
-            >
-              <TouchableOpacity
-                {...(props as any)}
-                onPress={() => router.push('/transactions/new')}
-                style={{
-                  position: 'absolute',
-                  bottom: 20,
-                  width: 60,
-                  height: 60,
-                  borderRadius: 30,
-                  backgroundColor: '#007AFF',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  shadowColor: '#000',
-                  shadowOffset: { width: 0, height: 3 },
-                  shadowOpacity: 0.27,
-                  shadowRadius: 4.65,
-                  elevation: 6,
-                  borderWidth: 3,
-                  borderColor: '#FFFFFF',
-                }}
-              >
-                <Text style={{ color: 'white', fontSize: 32, fontWeight: '300' }}>+</Text>
-              </TouchableOpacity>
-            </View>
+          tabBarButton: () => (
+            <FABButton onPress={() => router.push('/transactions/new')} />
           ),
         }}
         listeners={() => ({
           tabPress: (e) => {
-            e.preventDefault(); // Prevent navigation to the dummy screen
+            e.preventDefault();
           },
         })}
       />
