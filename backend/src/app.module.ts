@@ -15,6 +15,7 @@ import { WorkspaceInvitationsModule } from './workspace-invitations/workspace-in
 import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { WebsocketModule } from './websocket/websocket.module';
+import { RecurringTransactionsModule } from './recurring-transactions/recurring-transactions.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { WebsocketModule } from './websocket/websocket.module';
     NotificationsModule,
     ActivityLogModule,
     WebsocketModule,
+    RecurringTransactionsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
