@@ -138,14 +138,21 @@ export default function TabsLayout() {
       />
 
       <Tabs.Screen
-        name="activity"
+        name="planning"
         options={{
-          title: 'Activity',
+          title: 'Planning',
           tabBarIcon: ({ color }) => (
             <View className="items-center justify-center">
-              <Text style={{ color, fontSize: 24 }}>🔔</Text>
+              <Text style={{ color, fontSize: 24 }}>📅</Text>
             </View>
           ),
+        }}
+      />
+
+      <Tabs.Screen
+        name="activity"
+        options={{
+          href: null,
         }}
       />
 
