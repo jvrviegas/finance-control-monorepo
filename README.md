@@ -39,7 +39,25 @@ A real-time financial tracking and planning application with workspace-based col
 - npm or yarn
 - Expo CLI (for mobile development)
 
-### Backend Setup
+### Docker Setup (Recommended)
+
+The easiest way to run the backend is using Docker Compose:
+
+```bash
+# Copy environment template and configure
+cp backend/.env.example .env
+# Edit .env with your Supabase credentials
+
+# Start production services (backend + PostgreSQL)
+docker compose up -d
+
+# Or start development services with hot reload
+docker compose --profile dev up -d backend-dev postgres
+```
+
+The backend will be available at `http://localhost:3000`
+
+### Manual Backend Setup
 
 ```bash
 cd backend
@@ -61,8 +79,6 @@ docker run --name finance-postgres \
 # Start development server
 npm run start:dev
 ```
-
-The backend will be available at `http://localhost:3000`
 
 ### Mobile Setup
 

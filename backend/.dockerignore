@@ -1,0 +1,13 @@
+node_modules
+dist
+.git
+.gitignore
+.env
+.env.local
+*.log
+*.md
+.editorconfig
+.prettierrc
+coverage
+test
+*.spec.ts
