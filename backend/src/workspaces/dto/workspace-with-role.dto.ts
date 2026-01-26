@@ -5,6 +5,7 @@ export class WorkspaceWithRoleDto {
   name: string;
   currency: string;
   ownerId: string;
+  ownerEmail: string;
   userRole: WorkspaceRole;
   createdAt: Date;
   updatedAt: Date;

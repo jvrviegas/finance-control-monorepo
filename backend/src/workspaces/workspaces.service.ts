@@ -44,14 +44,15 @@ export class WorkspacesService {
   }
 
   async findAll(userId: string): Promise<WorkspaceWithRoleDto[]> {
-    // Find all workspaces where user is a member
+    // Find all workspaces where user is a member, including owner info
     const members = await this.workspaceMembersRepository.find({
       where: { userId },
-      relations: ['workspace'],
+      relations: ['workspace', 'workspace.owner'],
     });
 
     return members.map(member => ({
       ...member.workspace,
+      ownerEmail: member.workspace.owner?.email || '',
       userRole: member.role,
     }));
   }
