@@ -53,10 +53,10 @@ export class Budget extends BaseEntity {
   @Column({ default: true })
   active: boolean;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   icon: string | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   color: string | null;
 
   // Sub-budget support

@@ -28,10 +28,10 @@ export class PlannedBudget extends BaseEntity {
   @Column({ type: 'decimal', precision: 15, scale: 2 })
   amount: number;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   icon: string | null;
 
-  @Column({ nullable: true })
+  @Column({ type: 'varchar', nullable: true })
   color: string | null;
 
   @Column({ name: 'sort_order', type: 'int', default: 0 })
