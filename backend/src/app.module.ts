@@ -16,6 +16,7 @@ import { NotificationsModule } from './notifications/notifications.module';
 import { ActivityLogModule } from './activity-log/activity-log.module';
 import { WebsocketModule } from './websocket/websocket.module';
 import { RecurringTransactionsModule } from './recurring-transactions/recurring-transactions.module';
+import { MonthlyPlansModule } from './monthly-plans/monthly-plans.module';
 
 @Module({
   imports: [
@@ -52,6 +53,7 @@ import { RecurringTransactionsModule } from './recurring-transactions/recurring-
     ActivityLogModule,
     WebsocketModule,
     RecurringTransactionsModule,
+    MonthlyPlansModule,
   ],
   controllers: [AppController],
   providers: [AppService],
