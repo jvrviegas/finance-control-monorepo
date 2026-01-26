@@ -5,6 +5,8 @@ import { useWorkspace } from '../../src/contexts/WorkspaceContext';
 import { AccountType } from '../../src/services/api/bankAccounts';
 import { TransactionType } from '../../src/services/api/transactions';
 import { useDashboard } from '../../src/hooks/useWorkspaces';
+import { AnimatedPressable } from '../../src/components';
+import { haptics } from '../../src/utils/haptics';
 
 const ACCOUNT_TYPE_ICONS: Record<AccountType, string> = {
   [AccountType.CHECKING]: '🏦',
@@ -74,7 +76,14 @@ export default function DashboardScreen() {
 
       <ScrollView
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={refetch} tintColor="#007AFF" />
+          <RefreshControl
+            refreshing={isRefetching}
+            onRefresh={() => {
+              haptics.light();
+              refetch().then(() => haptics.success());
+            }}
+            tintColor="#007AFF"
+          />
         }
         contentContainerStyle={{ paddingBottom: 24 }}
       >
@@ -107,7 +116,7 @@ export default function DashboardScreen() {
           </View>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 2, gap: 12 }}>
             {stats.accounts.map((account) => (
-              <TouchableOpacity
+              <AnimatedPressable
                 key={account.id}
                 onPress={() => router.push(`/accounts/${account.id}`)}
                 className="bg-white p-4 rounded-2xl w-40 shadow-sm border border-gray-100"
@@ -117,7 +126,7 @@ export default function DashboardScreen() {
                 </View>
                 <Text className="text-gray-900 font-semibold mb-1" numberOfLines={1}>{account.name}</Text>
                 <Text className="text-gray-500 text-xs mb-2">{formatCurrency(Number(account.balance))}</Text>
-              </TouchableOpacity>
+              </AnimatedPressable>
             ))}
             {stats.accounts.length === 0 && (
               <Text className="text-gray-500 italic px-4">No accounts yet</Text>
@@ -138,7 +147,7 @@ export default function DashboardScreen() {
               const percentage = Math.min(Math.round((budget.spent / budget.amount) * 100), 100);
               const color = budget.color || '#007AFF';
               return (
-                <TouchableOpacity
+                <AnimatedPressable
                   key={budget.id}
                   onPress={() => router.push(`/budgets/form?id=${budget.id}`)}
                   className="bg-white p-4 rounded-2xl w-48 shadow-sm border border-gray-100"
@@ -153,7 +162,7 @@ export default function DashboardScreen() {
                   <Text className="text-xs text-gray-500">
                     ${budget.spent.toLocaleString()} of ${budget.amount.toLocaleString()}
                   </Text>
-                </TouchableOpacity>
+                </AnimatedPressable>
               );
             })}
             {stats.budgets.length === 0 && (
@@ -167,9 +176,11 @@ export default function DashboardScreen() {
           <Text className="text-lg font-bold text-gray-900 mb-3">Recent Transactions</Text>
           <View className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             {stats.recentTransactions.map((t, index) => (
-              <TouchableOpacity
+              <AnimatedPressable
                 key={t.id}
                 onPress={() => { /* Navigate to detail */ }}
+                scaleValue={0.99}
+                hapticType="selection"
                 className={`p-4 flex-row items-center justify-between ${index !== stats.recentTransactions.length - 1 ? 'border-b border-gray-100' : ''}`}
               >
                 <View className="flex-1 mr-4">
@@ -180,7 +191,7 @@ export default function DashboardScreen() {
                   {t.type === TransactionType.EXPENSE ? '-' : t.type === TransactionType.INCOME ? '+' : ''}
                   {formatCurrency(Number(t.amount))}
                 </Text>
-              </TouchableOpacity>
+              </AnimatedPressable>
             ))}
             {stats.recentTransactions.length === 0 && (
               <View className="p-6 items-center">
