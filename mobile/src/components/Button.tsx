@@ -1,5 +1,11 @@
 import React from 'react';
-import { TouchableOpacity, Text, ActivityIndicator, ViewStyle } from 'react-native';
+import { Text, ActivityIndicator, ViewStyle, Pressable } from 'react-native';
+import Animated, {
+  useSharedValue,
+  useAnimatedStyle,
+  withSpring,
+} from 'react-native-reanimated';
+import { haptics } from '../utils/haptics';
 
 interface ButtonProps {
   title: string;
@@ -11,6 +17,8 @@ interface ButtonProps {
   style?: ViewStyle;
 }
 
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
 export const Button: React.FC<ButtonProps> = ({
   title,
   onPress,
@@ -20,12 +28,35 @@ export const Button: React.FC<ButtonProps> = ({
   disabled = false,
   style,
 }) => {
+  const scale = useSharedValue(1);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = () => {
+    scale.value = withSpring(0.97, { damping: 15, stiffness: 400 });
+  };
+
+  const handlePressOut = () => {
+    scale.value = withSpring(1, { damping: 15, stiffness: 400 });
+  };
+
+  const handlePress = () => {
+    if (variant === 'destructive') {
+      haptics.warning();
+    } else {
+      haptics.light();
+    }
+    onPress();
+  };
+
   const variantClasses = {
-    primary: 'bg-systemBlue active:bg-blue-700',
-    secondary: 'bg-systemGray5 active:bg-systemGray4',
-    destructive: 'bg-systemRed active:bg-red-700',
-    outline: 'bg-transparent border border-systemBlue active:bg-blue-50',
-    ghost: 'bg-transparent active:bg-systemGray6',
+    primary: 'bg-systemBlue',
+    secondary: 'bg-systemGray5',
+    destructive: 'bg-systemRed',
+    outline: 'bg-transparent border border-systemBlue',
+    ghost: 'bg-transparent',
   };
 
   const sizeClasses = {
@@ -49,8 +80,10 @@ export const Button: React.FC<ButtonProps> = ({
   };
 
   return (
-    <TouchableOpacity
-      onPress={onPress}
+    <AnimatedPressable
+      onPress={handlePress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
       disabled={disabled || loading}
       className={`
         rounded-xl items-center justify-center
@@ -58,8 +91,7 @@ export const Button: React.FC<ButtonProps> = ({
         ${sizeClasses[size]}
         ${disabled || loading ? 'opacity-50' : ''}
       `}
-      style={style}
-      activeOpacity={0.7}
+      style={[style, animatedStyle]}
     >
       {loading ? (
         <ActivityIndicator color={variant === 'secondary' ? '#007AFF' : 'white'} />
@@ -74,6 +106,6 @@ export const Button: React.FC<ButtonProps> = ({
           {title}
         </Text>
       )}
-    </TouchableOpacity>
+    </AnimatedPressable>
   );
 };
