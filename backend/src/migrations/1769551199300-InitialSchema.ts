@@ -1,0 +1,122 @@
+import { MigrationInterface, QueryRunner } from "typeorm";
+
+export class InitialSchema1769551199300 implements MigrationInterface {
+    name = 'InitialSchema1769551199300'
+
+    public async up(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`CREATE TABLE "users" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "email" character varying NOT NULL, "google_id" character varying, "display_name" character varying NOT NULL, "photo_url" character varying, "default_workspace_id" character varying, CONSTRAINT "UQ_97672ac88f789774dd47f7c8be3" UNIQUE ("email"), CONSTRAINT "UQ_0bd5012aeb82628e07f6a1be53b" UNIQUE ("google_id"), CONSTRAINT "PK_a3ffb1c0c8416b9fc6f907b7433" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "workspaces" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "name" character varying NOT NULL, "owner_id" uuid NOT NULL, "currency" character varying NOT NULL DEFAULT 'USD', CONSTRAINT "PK_098656ae401f3e1a4586f47fd8e" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."workspace_members_role_enum" AS ENUM('owner', 'admin', 'editor', 'viewer')`);
+        await queryRunner.query(`CREATE TABLE "workspace_members" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "user_id" uuid NOT NULL, "role" "public"."workspace_members_role_enum" NOT NULL DEFAULT 'editor', "invited_by" character varying, "joined_at" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_22ab43ac5865cd62769121d2bc4" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."workspace_invitations_role_enum" AS ENUM('owner', 'admin', 'editor', 'viewer')`);
+        await queryRunner.query(`CREATE TYPE "public"."workspace_invitations_status_enum" AS ENUM('pending', 'accepted', 'declined', 'expired')`);
+        await queryRunner.query(`CREATE TABLE "workspace_invitations" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "email" character varying NOT NULL, "role" "public"."workspace_invitations_role_enum" NOT NULL DEFAULT 'viewer', "invited_by_id" uuid NOT NULL, "token" character varying NOT NULL, "expires_at" TIMESTAMP NOT NULL, "status" "public"."workspace_invitations_status_enum" NOT NULL DEFAULT 'pending', CONSTRAINT "UQ_efb7ba588916737f408a72a3cc9" UNIQUE ("token"), CONSTRAINT "PK_525b9069dc828a8ee8fdc62c32c" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."bank_accounts_type_enum" AS ENUM('checking', 'savings', 'credit_card', 'cash', 'investment', 'other')`);
+        await queryRunner.query(`CREATE TABLE "bank_accounts" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "name" character varying NOT NULL, "type" "public"."bank_accounts_type_enum" NOT NULL DEFAULT 'checking', "balance" numeric(15,2) NOT NULL DEFAULT '0', "currency" character varying, "bank_name" character varying, "account_number" character varying, "color" character varying, "icon" character varying, "active" boolean NOT NULL DEFAULT true, "notes" text, CONSTRAINT "PK_c872de764f2038224a013ff25ed" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."categories_type_enum" AS ENUM('income', 'expense', 'transfer')`);
+        await queryRunner.query(`CREATE TABLE "categories" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "name" character varying NOT NULL, "type" "public"."categories_type_enum" NOT NULL DEFAULT 'expense', "icon" character varying, "color" character varying, "parent_id" uuid, "active" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_24dbc6126a28ff948da33e97d3b" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."recurring_transactions_type_enum" AS ENUM('income', 'expense')`);
+        await queryRunner.query(`CREATE TYPE "public"."recurring_transactions_frequency_enum" AS ENUM('weekly', 'biweekly', 'monthly', 'quarterly', 'yearly')`);
+        await queryRunner.query(`CREATE TABLE "recurring_transactions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "name" character varying NOT NULL, "description" text, "amount" numeric(15,2) NOT NULL, "type" "public"."recurring_transactions_type_enum" NOT NULL, "category_id" uuid, "default_account_id" uuid, "frequency" "public"."recurring_transactions_frequency_enum" NOT NULL DEFAULT 'monthly', "day_of_month" integer, "day_of_week" integer, "start_date" date NOT NULL, "end_date" date, "active" boolean NOT NULL DEFAULT true, CONSTRAINT "PK_6485db3243762a54992dc0ce3b7" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "planned_incomes" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "monthly_plan_id" uuid NOT NULL, "name" character varying NOT NULL, "amount" numeric(15,2) NOT NULL, "recurring_transaction_id" uuid, "expected_day_of_month" integer, "sort_order" integer NOT NULL DEFAULT '0', CONSTRAINT "PK_099d7f6e606e1fdb351b64c90fe" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."monthly_plans_status_enum" AS ENUM('draft', 'finalized', 'imported')`);
+        await queryRunner.query(`CREATE TABLE "monthly_plans" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "year" integer NOT NULL, "month" integer NOT NULL, "status" "public"."monthly_plans_status_enum" NOT NULL DEFAULT 'draft', "imported_at" TIMESTAMP, "notes" text, CONSTRAINT "PK_373b9d370598f47d57e68059a84" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "budget_line_items" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "planned_budget_id" uuid NOT NULL, "name" character varying NOT NULL, "amount" numeric(15,2) NOT NULL, "recurring_transaction_id" uuid, "notes" text, "sort_order" integer NOT NULL DEFAULT '0', CONSTRAINT "PK_63269a8c6cf39d84e880e6e1f09" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "planned_budgets" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "monthly_plan_id" uuid NOT NULL, "category_id" uuid, "name" character varying NOT NULL, "amount" numeric(15,2) NOT NULL, "icon" character varying, "color" character varying, "sort_order" integer NOT NULL DEFAULT '0', "weekly_breakdown" boolean NOT NULL DEFAULT false, "weeks_in_month" integer NOT NULL DEFAULT '4', CONSTRAINT "PK_495f7a38fe3ba3d118b731f4729" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."budgets_period_enum" AS ENUM('weekly', 'monthly', 'quarterly', 'yearly', 'custom')`);
+        await queryRunner.query(`CREATE TABLE "budgets" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "category_id" uuid, "name" character varying NOT NULL, "amount" numeric(15,2) NOT NULL, "spent" numeric(15,2) NOT NULL DEFAULT '0', "period" "public"."budgets_period_enum" NOT NULL DEFAULT 'monthly', "start_date" TIMESTAMP NOT NULL, "end_date" TIMESTAMP, "active" boolean NOT NULL DEFAULT true, "icon" character varying, "color" character varying, "parent_budget_id" uuid, "weekly_amount" numeric(15,2), "weeks_in_period" integer, "source_planned_budget_id" uuid, CONSTRAINT "PK_9c8a51748f82387644b773da482" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TYPE "public"."transactions_type_enum" AS ENUM('income', 'expense', 'transfer')`);
+        await queryRunner.query(`CREATE TYPE "public"."transactions_status_enum" AS ENUM('pending', 'completed', 'cleared')`);
+        await queryRunner.query(`CREATE TABLE "transactions" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "account_id" uuid NOT NULL, "category_id" uuid, "budget_id" uuid, "description" character varying NOT NULL, "amount" numeric(15,2) NOT NULL, "type" "public"."transactions_type_enum" NOT NULL, "date" TIMESTAMP NOT NULL, "payee" character varying, "notes" text, "status" "public"."transactions_status_enum" NOT NULL DEFAULT 'completed', "to_account_id" uuid, "recurring_transaction_id" uuid, "is_auto_generated" boolean NOT NULL DEFAULT false, CONSTRAINT "PK_a219afd8dd77ed80f5a862f1db9" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`CREATE TABLE "activity_logs" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP NOT NULL DEFAULT now(), "workspace_id" uuid NOT NULL, "user_id" uuid, "action" character varying NOT NULL, "resource_type" character varying NOT NULL, "resource_id" uuid, "details" jsonb, "timestamp" TIMESTAMP NOT NULL DEFAULT now(), CONSTRAINT "PK_f25287b6140c5ba18d38776a796" PRIMARY KEY ("id"))`);
+        await queryRunner.query(`ALTER TABLE "workspaces" ADD CONSTRAINT "FK_3bc45ecdd8fdc2108bb92516dde" FOREIGN KEY ("owner_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "workspace_members" ADD CONSTRAINT "FK_4a7c584ddfe855379598b5e20fd" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "workspace_members" ADD CONSTRAINT "FK_4e83431119fa585fc7aa8b817db" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "workspace_invitations" ADD CONSTRAINT "FK_cf5df369b7a86ea3cdf18c7b56d" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "workspace_invitations" ADD CONSTRAINT "FK_df43d23188e48d0920ce4c2895d" FOREIGN KEY ("invited_by_id") REFERENCES "users"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "bank_accounts" ADD CONSTRAINT "FK_b6d37ac48c9ac7a30c07b0bb717" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "categories" ADD CONSTRAINT "FK_c4acd4fc657e42e5ccfb71430b2" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "categories" ADD CONSTRAINT "FK_88cea2dc9c31951d06437879b40" FOREIGN KEY ("parent_id") REFERENCES "categories"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" ADD CONSTRAINT "FK_52026ffa521cea8e3d2c3d742ea" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" ADD CONSTRAINT "FK_eb623e5e626cf95fd42710adf25" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" ADD CONSTRAINT "FK_636838c4b773f31060164091f21" FOREIGN KEY ("default_account_id") REFERENCES "bank_accounts"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "planned_incomes" ADD CONSTRAINT "FK_c375e17f6fa396b7b29e11bd2db" FOREIGN KEY ("monthly_plan_id") REFERENCES "monthly_plans"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "planned_incomes" ADD CONSTRAINT "FK_8bedbb86a9f3d02f2b8a28c65b1" FOREIGN KEY ("recurring_transaction_id") REFERENCES "recurring_transactions"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "monthly_plans" ADD CONSTRAINT "FK_151aa0f64a114cfb3f92f7543d3" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budget_line_items" ADD CONSTRAINT "FK_25f6e834963233032769b63a439" FOREIGN KEY ("planned_budget_id") REFERENCES "planned_budgets"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budget_line_items" ADD CONSTRAINT "FK_ac71f629fed5ebde7b62b373add" FOREIGN KEY ("recurring_transaction_id") REFERENCES "recurring_transactions"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "planned_budgets" ADD CONSTRAINT "FK_9cfb0a3513cbf7dc93247857c5a" FOREIGN KEY ("monthly_plan_id") REFERENCES "monthly_plans"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "planned_budgets" ADD CONSTRAINT "FK_1caf2d9df4fa77916326a5cb88e" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budgets" ADD CONSTRAINT "FK_97494a1a209f926933e79633fec" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budgets" ADD CONSTRAINT "FK_4bb589bf6db49e8c1fd6af05f49" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budgets" ADD CONSTRAINT "FK_4befe021a9c0ebfe941945adc40" FOREIGN KEY ("parent_budget_id") REFERENCES "budgets"("id") ON DELETE CASCADE ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "budgets" ADD CONSTRAINT "FK_baedc27faa415f51bf4fff0e902" FOREIGN KEY ("source_planned_budget_id") REFERENCES "planned_budgets"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_91f14a1a0776b673411970e442d" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_49c0d6e8ba4bfb5582000d851f0" FOREIGN KEY ("account_id") REFERENCES "bank_accounts"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_c9e41213ca42d50132ed7ab2b0f" FOREIGN KEY ("category_id") REFERENCES "categories"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_c9804d5c1ffeaad4795c32547a9" FOREIGN KEY ("budget_id") REFERENCES "budgets"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_d81b9f7079880ed2c82d60a94b9" FOREIGN KEY ("to_account_id") REFERENCES "bank_accounts"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "transactions" ADD CONSTRAINT "FK_50371499043ce644481531ce059" FOREIGN KEY ("recurring_transaction_id") REFERENCES "recurring_transactions"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "activity_logs" ADD CONSTRAINT "FK_d7ceb126ab5071924a2d1e83395" FOREIGN KEY ("workspace_id") REFERENCES "workspaces"("id") ON DELETE NO ACTION ON UPDATE NO ACTION`);
+        await queryRunner.query(`ALTER TABLE "activity_logs" ADD CONSTRAINT "FK_d54f841fa5478e4734590d44036" FOREIGN KEY ("user_id") REFERENCES "users"("id") ON DELETE SET NULL ON UPDATE NO ACTION`);
+    }
+
+    public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.query(`ALTER TABLE "activity_logs" DROP CONSTRAINT "FK_d54f841fa5478e4734590d44036"`);
+        await queryRunner.query(`ALTER TABLE "activity_logs" DROP CONSTRAINT "FK_d7ceb126ab5071924a2d1e83395"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_50371499043ce644481531ce059"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_d81b9f7079880ed2c82d60a94b9"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_c9804d5c1ffeaad4795c32547a9"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_c9e41213ca42d50132ed7ab2b0f"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_49c0d6e8ba4bfb5582000d851f0"`);
+        await queryRunner.query(`ALTER TABLE "transactions" DROP CONSTRAINT "FK_91f14a1a0776b673411970e442d"`);
+        await queryRunner.query(`ALTER TABLE "budgets" DROP CONSTRAINT "FK_baedc27faa415f51bf4fff0e902"`);
+        await queryRunner.query(`ALTER TABLE "budgets" DROP CONSTRAINT "FK_4befe021a9c0ebfe941945adc40"`);
+        await queryRunner.query(`ALTER TABLE "budgets" DROP CONSTRAINT "FK_4bb589bf6db49e8c1fd6af05f49"`);
+        await queryRunner.query(`ALTER TABLE "budgets" DROP CONSTRAINT "FK_97494a1a209f926933e79633fec"`);
+        await queryRunner.query(`ALTER TABLE "planned_budgets" DROP CONSTRAINT "FK_1caf2d9df4fa77916326a5cb88e"`);
+        await queryRunner.query(`ALTER TABLE "planned_budgets" DROP CONSTRAINT "FK_9cfb0a3513cbf7dc93247857c5a"`);
+        await queryRunner.query(`ALTER TABLE "budget_line_items" DROP CONSTRAINT "FK_ac71f629fed5ebde7b62b373add"`);
+        await queryRunner.query(`ALTER TABLE "budget_line_items" DROP CONSTRAINT "FK_25f6e834963233032769b63a439"`);
+        await queryRunner.query(`ALTER TABLE "monthly_plans" DROP CONSTRAINT "FK_151aa0f64a114cfb3f92f7543d3"`);
+        await queryRunner.query(`ALTER TABLE "planned_incomes" DROP CONSTRAINT "FK_8bedbb86a9f3d02f2b8a28c65b1"`);
+        await queryRunner.query(`ALTER TABLE "planned_incomes" DROP CONSTRAINT "FK_c375e17f6fa396b7b29e11bd2db"`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" DROP CONSTRAINT "FK_636838c4b773f31060164091f21"`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" DROP CONSTRAINT "FK_eb623e5e626cf95fd42710adf25"`);
+        await queryRunner.query(`ALTER TABLE "recurring_transactions" DROP CONSTRAINT "FK_52026ffa521cea8e3d2c3d742ea"`);
+        await queryRunner.query(`ALTER TABLE "categories" DROP CONSTRAINT "FK_88cea2dc9c31951d06437879b40"`);
+        await queryRunner.query(`ALTER TABLE "categories" DROP CONSTRAINT "FK_c4acd4fc657e42e5ccfb71430b2"`);
+        await queryRunner.query(`ALTER TABLE "bank_accounts" DROP CONSTRAINT "FK_b6d37ac48c9ac7a30c07b0bb717"`);
+        await queryRunner.query(`ALTER TABLE "workspace_invitations" DROP CONSTRAINT "FK_df43d23188e48d0920ce4c2895d"`);
+        await queryRunner.query(`ALTER TABLE "workspace_invitations" DROP CONSTRAINT "FK_cf5df369b7a86ea3cdf18c7b56d"`);
+        await queryRunner.query(`ALTER TABLE "workspace_members" DROP CONSTRAINT "FK_4e83431119fa585fc7aa8b817db"`);
+        await queryRunner.query(`ALTER TABLE "workspace_members" DROP CONSTRAINT "FK_4a7c584ddfe855379598b5e20fd"`);
+        await queryRunner.query(`ALTER TABLE "workspaces" DROP CONSTRAINT "FK_3bc45ecdd8fdc2108bb92516dde"`);
+        await queryRunner.query(`DROP TABLE "activity_logs"`);
+        await queryRunner.query(`DROP TABLE "transactions"`);
+        await queryRunner.query(`DROP TYPE "public"."transactions_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."transactions_type_enum"`);
+        await queryRunner.query(`DROP TABLE "budgets"`);
+        await queryRunner.query(`DROP TYPE "public"."budgets_period_enum"`);
+        await queryRunner.query(`DROP TABLE "planned_budgets"`);
+        await queryRunner.query(`DROP TABLE "budget_line_items"`);
+        await queryRunner.query(`DROP TABLE "monthly_plans"`);
+        await queryRunner.query(`DROP TYPE "public"."monthly_plans_status_enum"`);
+        await queryRunner.query(`DROP TABLE "planned_incomes"`);
+        await queryRunner.query(`DROP TABLE "recurring_transactions"`);
+        await queryRunner.query(`DROP TYPE "public"."recurring_transactions_frequency_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."recurring_transactions_type_enum"`);
+        await queryRunner.query(`DROP TABLE "categories"`);
+        await queryRunner.query(`DROP TYPE "public"."categories_type_enum"`);
+        await queryRunner.query(`DROP TABLE "bank_accounts"`);
+        await queryRunner.query(`DROP TYPE "public"."bank_accounts_type_enum"`);
+        await queryRunner.query(`DROP TABLE "workspace_invitations"`);
+        await queryRunner.query(`DROP TYPE "public"."workspace_invitations_status_enum"`);
+        await queryRunner.query(`DROP TYPE "public"."workspace_invitations_role_enum"`);
+        await queryRunner.query(`DROP TABLE "workspace_members"`);
+        await queryRunner.query(`DROP TYPE "public"."workspace_members_role_enum"`);
+        await queryRunner.query(`DROP TABLE "workspaces"`);
+        await queryRunner.query(`DROP TABLE "users"`);
+    }
+
+}
